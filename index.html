@@ -241,6 +241,24 @@ body.phone .stHead{display:none}body.phone .stRow{grid-template-columns:1fr;gap:
 body.phone #stSide{display:none}body.phone #stMain{padding:10px}
 body.phone #stBanner{flex-wrap:wrap}body.phone #stBanner button{flex:1}
 
+.pjHead,.pjRow,.pjPlan{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,3fr) minmax(0,2fr) minmax(0,2fr);gap:10px;align-items:center;width:100%;text-align:left}
+.pjHead{font-size:12px;color:var(--mute);padding:4px 14px}
+.pjRow{min-height:50px;padding:7px 14px;margin-top:6px;background:var(--row);border:1px solid var(--line);border-radius:4px;font-size:14px}
+.pjRow b.pjTw{display:inline-block;width:14px;color:var(--mute);font-weight:400}
+.pjPlan{min-height:40px;padding:5px 14px 5px 44px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;font-size:13.5px}
+body.pjMode #start .stHead{display:none}
+.pjRow.on,.pjPlan.on{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc);outline:1px solid var(--acc);color:var(--ink);font-weight:inherit}
+#pjSave:disabled{color:var(--mute)}
+.awWarn p{margin:3px 0;color:#b45309;font-size:12.5px}.pjCur{padding-left:14px;font-weight:600}
+.pjRow span,.pjPlan span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pjSt{font-style:normal;font-size:11px;padding:1px 7px;border-radius:9px;margin-left:6px;background:#e5e7eb;color:#374151}.pjSt.s1{background:#fef3c7;color:#92400e}.pjSt.s2{background:#dbeafe;color:#1e40af}.pjSt.s3{background:#dcfce7;color:#166534}
+.pjIss{font-style:normal;font-size:11px;background:#dc2626;color:#fff;border-radius:9px;padding:0 6px;margin-left:4px}
+.pjErr{padding:6px 44px;font-size:12.5px;color:#c2410c}
+.pjDir{font-size:12px;word-break:break-all}
+.pjForm{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:8px 0}.pjForm .f{display:block;margin:0}.pjForm .pjNote{grid-column:1/-1}.pjForm input,.pjForm select,.pjForm textarea{width:100%}
+.pjForm textarea{font:inherit;font-size:13px;padding:6px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:inherit}
+.pjFacts{display:grid;grid-template-columns:1fr;gap:6px;margin:12px 0}.pjFacts>div{border:1px solid var(--line);border-radius:4px;padding:7px 10px;background:var(--row)}.pjFacts small{display:block;color:var(--mute);font-size:11.5px}.pjFacts b{font-size:14px}
+#stSide>button{width:100%;margin-top:6px}
 #stBanner{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:10px;border:1px solid var(--border);border-left:4px solid var(--acc);border-radius:4px;background:var(--accbg)}#stBanner[hidden]{display:none}#stBanner p{margin:0;flex:1}
 #offState{height:26px;padding:0 10px;font-size:12px;border-radius:13px;margin-left:6px;background:#2b323c;color:#e9ecf1;border:1px solid #3f4855}#offState.ok{color:#8fe04a}#offState.wait{background:#d97706;border-color:#d97706;color:#fff}#offState.off{background:#6b7280;border-color:#6b7280;color:#fff}
 .pinBig{background:#dc2626!important;border-color:#dc2626!important;color:#fff!important;font-weight:700}.pinBig.on{outline:3px solid #fca5a5}
@@ -1248,8 +1266,8 @@ const MEDIA={
 };
 const SIZE0={KW:"Ø22",WW:"Ø22",ZIRK:"Ø15",AW:"DN50",HVL:"Ø22",HRL:"Ø22",GAS:"DN20"};
 let medium="KW";const medSize={...SIZE0};
-const pipeWidth=c=>c.medium==="AW"?{DN40:2.8,DN50:3.2,DN70:3.8,DN90:4.4,DN100:4.8,DN125:5.6,DN150:6.4}[c.size]:2.1;
-const pipeName=c=>MEDIA[c.medium][4]+" "+c.size+(c.medium==="AW"&&c.slope>0?" · "+cmTxt(c.slope)+" %":"");
+const AW_OD={DN40:4,DN50:5,DN70:7.5,DN90:9,DN100:11,DN125:12.5,DN150:16};const pipeWidth=c=>c.medium==="AW"?(AW_OD[c.size]||5):2.1;
+const pipeName=c=>(c.medium==="AW"&&c.mat?c.mat:MEDIA[c.medium][4])+" "+c.size+(c.medium==="AW"&&c.slope>0?" · "+cmTxt(c.slope)+" %":"");
 const GRPCOL={obj:"#27384d",water:"#1565c0",waste:"#6d4c41",heat:"#c2410c"};
 const SANCOL={sh_ww:"#d32f2f",sh_zk:"#8e24aa",sh_gas:"#8a6a00"};
 const sanColor=type=>SANCOL[type]||GRPCOL[SANGRP[type]];
@@ -2006,7 +2024,7 @@ const outward=(a,b,c)=>{const u=unit_(a.x-b.x,a.y-b.y),v=unit_(c.x-b.x,c.y-b.y);
 function bendMarks(routes){
  if(!$("#showBends").checked)return"";let h="";const list=sanPipes();
  for(const c of list){const drawn=routes.get(c.id),same=drawn&&drawn.length===c.pts.length,col=MEDIA[c.medium][1],at=k=>same?drawn[k]:c.pts[k];
-  for(let k=1;k<c.pts.length-1;k++){const t=bendType(c.pts[k-1],c.pts[k],c.pts[k+1]);if(t)h+=bendMark(at(k),outward(at(k-1),at(k),at(k+1)),bendText(t),col)}
+  for(let k=1;k<c.pts.length-1;k++){const t=bendType(c.pts[k-1],c.pts[k],c.pts[k+1]);if(t)h+=bendMark(at(k),outward(at(k-1),at(k),at(k+1)),c.medium==="AW"&&window.awBendText?awBendText(c.pts[k-1],c.pts[k],c.pts[k+1]):bendText(t),col)}
   for(const q of endPoints(F,c)){const k=q===c.pts[0]?0:c.pts.length-1,n=at(k?k-1:1),away=unit_(at(k).x-n.x,at(k).y-n.y);h+=bendMark(at(k),unit_(away.x-away.y,away.y+away.x),"90°↕",col,true)}}
  const ends=list.flatMap(c=>c.pts.length>1?[{c,at:c.pts[0],from:c.pts[1]},{c,at:c.pts[c.pts.length-1],from:c.pts[c.pts.length-2]}]:[]).filter(e=>!e.at.item),done=new Set;
  for(const e of ends){if(done.has(e))continue;const grp=ends.filter(x=>x.c.medium===e.c.medium&&x.c.size===e.c.size&&dist(x.at,e.at)<2);grp.forEach(x=>done.add(x));
@@ -2016,9 +2034,9 @@ function bendMarks(routes){
 function bendTotals(floors){
  const rows={},row=(m,s)=>rows[m+"|"+s]??={medium:m,size:s,b90:0,b45:0,end:0};
  for(const f of floors){
-  for(const c of f.spipes){const n=pipeBends(f,c),r=row(c.medium,c.size);r.b90+=n.b90;r.b45+=n.b45;r.end+=n.end}
+  for(const c of f.spipes){if(c.medium==="AW")continue;const n=pipeBends(f,c),r=row(c.medium,c.size);r.b90+=n.b90;r.b45+=n.b45;r.end+=n.end}
   /* zwei einzeln gezeichnete Rohre, die sich an den Enden treffen */
-  const ends=f.spipes.flatMap(c=>c.pts.length>1?[{c,at:c.pts[0],from:c.pts[1]},{c,at:c.pts[c.pts.length-1],from:c.pts[c.pts.length-2]}]:[]).filter(e=>!e.at.item),done=new Set;
+  const ends=f.spipes.filter(c=>c.medium!=="AW").flatMap(c=>c.pts.length>1?[{c,at:c.pts[0],from:c.pts[1]},{c,at:c.pts[c.pts.length-1],from:c.pts[c.pts.length-2]}]:[]).filter(e=>!e.at.item),done=new Set;
   for(const e of ends){if(done.has(e))continue;const grp=ends.filter(x=>x.c.medium===e.c.medium&&x.c.size===e.c.size&&dist(x.at,e.at)<2);grp.forEach(x=>done.add(x));
    if(grp.length===2&&grp[0].c!==grp[1].c){const t=bendType(grp[0].from,e.at,grp[1].from),r=row(e.c.medium,e.c.size);if(t){r.b90+=t.b90||0;r.b45+=t.b45||0}}}
  }
@@ -2029,7 +2047,7 @@ function bendTotals(floors){
 function spipesSVG(st,is,routes,used){
  let lines="",tags="";
  for(const c of sanPipes()){const p=routes.get(c.id),d=pathD(p,10),M=MEDIA[c.medium],wd=pipeWidth(c);
-  lines+=`<g data-id="${c.id}" data-kind="spipes" fill="none">${is(c.id)?`<path d="${d}" stroke="#1f6feb" stroke-width="${wd+9}" opacity=".3"/>`:""}<path d="${d}" stroke="#fff" stroke-width="${wd+1.6}" stroke-linejoin="round"/><path d="${d}" stroke="${M[1]}" stroke-width="${wd}" ${M[2]?`stroke-dasharray="${M[2]}"`:""} stroke-linejoin="round"/><path d="${d}" stroke="transparent" stroke-width="13"/></g>`;
+  lines+=`<g data-id="${c.id}" data-kind="spipes" fill="none">${is(c.id)?`<path d="${d}" stroke="#1f6feb" stroke-width="${wd+9}" opacity=".3"/>`:""}<path d="${d}" stroke="#fff" stroke-width="${wd+1.6}" stroke-linejoin="round"/><path d="${d}" stroke="${c.medium==="AW"&&c.mat==="KG"?"#c2591a":M[1]}" stroke-width="${wd}" ${M[2]?`stroke-dasharray="${M[2]}"`:""} stroke-linejoin="round"/>${c.medium==="AW"?`<path d="${d}" stroke="${c.mat==="KG"?"#f6dcc8":c.mat==="SML"?"#d9d4d0":"#ece6e0"}" stroke-width="${Math.max(.6,wd-1.5)}" stroke-linejoin="round"/>`:""}<path d="${d}" stroke="transparent" stroke-width="13"/></g>`;
   if($("#showTags").checked)tags+=placeTag(p,[pipeName(c),c.use,c.route].filter(Boolean).join(" · "),M[1],used,[.5,.35,.65,.2,.8]);
  }
  return lines+`<g pointer-events="none">${bendMarks(routes)}${tags}</g>`;
@@ -2065,7 +2083,7 @@ const selectField=(label,k,v,opts)=>`<label class="f" style="display:block"><spa
 const ROUTES=["","Boden","Estrich","Decke","Wand","Vorwand","Erdreich"].map(k=>[k,k||"— ohne Angabe —"]);
 function sanProps(o,del){
  if(sel.kind==="items")return`<h3>${plain(SYM[o.type][0])}</h3>`+field("Beschriftung","label",o.label||"","text")+(isManifold(o)?mfProps(o):"")+(isObj(o)?`<div class="grid2">`+field("Breite (cm)","ow",o.w,"number",'min="5" step="0.5"')+field("Tiefe (cm)","od",o.d,"number",'min="5" step="0.5"')+`</div>`:"")+posFields(o)+field("Höhe über Fertigfußboden (cm)","height",o.height,"number",'min="0"')+field("Drehung (Grad)","rot",o.rot,"number",'step="45"')+field("Notiz","note",o.note||"","text")+`<p class="mute">Maße und Höhen sind Startwerte. Bitte mit den Herstellerangaben abgleichen.</p>`+del;
- if(sel.kind==="spipes"){const len=pathLen(o);return`<h3>Rohrleitung</h3>`+selectField("Medium","medium",o.medium,Object.entries(MEDIA).map(([k,v])=>[k,v[0]]))+selectField("Dimension","size",o.size,[...new Set([...MEDIA[o.medium][3],o.size])].map(k=>[k,MEDIA[o.medium][3].includes(k)?k:esc(k)+" (alt)"]))+(o.medium==="AW"?field("Gefälle (%)","slope",o.slope,"number",'min="0" step="0.5"'):"")+selectField("Verlegung","route",o.route||"",ROUTES)+field("Notiz / Nutzung","use",o.use||"","text")+field("Zuschlag senkrecht / Reserve (cm)","extra",o.extra||0,"number",'min="0"')+selectField("90°-Bögen an den Enden (nach oben/unten)","ends",o.ends??-1,[[-1,"automatisch ("+autoEnds(F,o)+")"],[0,"keine"],[1,"1"],[2,"2"]])+(()=>{const n=pipeBends(F,o);return`<p>Bögen/Winkel dieses Strangs:<br><b>90°: ${n.b90+n.end}</b>${n.end?` (davon ${n.end} an den Enden)`:""} · <b>45°: ${n.b45}</b></p>`})()+`<p>Im Grundriss: <b>${m(len)}</b><br>Mit Zuschlag: <b>${m(len+(o.extra||0))}</b>${o.medium==="AW"&&o.slope>0?`<br>Höhenverlust durch Gefälle: <b>${cmTxt(len*o.slope/100)} cm</b>`:""}</p><p class="mute">Kreise ziehen verschiebt Punkte, blaue Quadrate verschieben ganze Abschnitte.</p>`+del}
+ if(sel.kind==="spipes"){const len=pathLen(o);return`<h3>Rohrleitung</h3>`+selectField("Medium","medium",o.medium,Object.entries(MEDIA).map(([k,v])=>[k,v[0]]))+selectField("Dimension","size",o.size,[...new Set([...MEDIA[o.medium][3],o.size])].map(k=>[k,MEDIA[o.medium][3].includes(k)?k:esc(k)+" (alt)"]))+(o.medium==="AW"?selectField("Rohrsystem","mat",o.mat||"HT",[["HT","HT – im Gebäude"],["KG","KG – Grundleitung / erdverlegt"],["SML","SML – Guss, schallgedämmt"]])+field("Gefälle (%)","slope",o.slope,"number",'min="0" step="0.5"')+`<p class="mute">Mindestgefälle: Einzel- und Sammelanschluss 1 %, Grundleitung 0,5 %.</p>`:"")+selectField("Verlegung","route",o.route||"",ROUTES)+field("Notiz / Nutzung","use",o.use||"","text")+field("Zuschlag senkrecht / Reserve (cm)","extra",o.extra||0,"number",'min="0"')+selectField("90°-Bögen an den Enden (nach oben/unten)","ends",o.ends??-1,[[-1,"automatisch ("+autoEnds(F,o)+")"],[0,"keine"],[1,"1"],[2,"2"]])+(()=>{const n=pipeBends(F,o);return`<p>Bögen/Winkel dieses Strangs:<br><b>90°: ${n.b90+n.end}</b>${n.end?` (davon ${n.end} an den Enden)`:""} · <b>45°: ${n.b45}</b></p>`})()+`<p>Im Grundriss: <b>${m(len)}</b><br>Mit Zuschlag: <b>${m(len+(o.extra||0))}</b>${o.medium==="AW"&&o.slope>0?`<br>Höhenverlust durch Gefälle: <b>${cmTxt(len*o.slope/100)} cm</b>`:""}</p><p class="mute">Kreise ziehen verschiebt Punkte, blaue Quadrate verschieben ganze Abschnitte.</p>`+del}
  if(sel.kind==="hc")return hkProps(o);
  return"";
 }
@@ -2080,7 +2098,7 @@ function sanListPanel(){
  let h="",total=0;
  for(const f of P.floors){const rows=sanCounts(f);if(!rows.length)continue;h+=`<h3>${esc(f.name)}</h3><table>${rows.map(r=>{total+=r.n;return`<tr><td>${esc(r.name)}</td><td>${r.n}</td></tr>`}).join("")}</table>`}
  if(pt.length)h+=`<h3>Rohrleitungen (inkl. Zuschlag)</h3><table>${pt.map(r=>`<tr><td><b style="color:${MEDIA[r.medium][1]}">${MEDIA[r.medium][0]}</b> ${r.size} · ${r.n} ${r.n===1?"Strang":"Stränge"}</td><td>${m(r.len)}</td></tr>`).join("")}</table>`;
- if(bt.length)h+=`<h3>Bögen und Winkel</h3><table><tr><td></td><td><b>90°</b></td><td><b>45°</b></td></tr>${bt.map(r=>`<tr><td><b style="color:${MEDIA[r.medium][1]}">${MEDIA[r.medium][4]}</b> ${r.size}${r.end?` <span class="mute">inkl. ${r.end} senkrecht</span>`:""}</td><td>${r.b90+r.end}</td><td>${r.b45}</td></tr>`).join("")}</table><p class="mute">Gezählt aus dem gezeichneten Verlauf. Senkrechte Bögen sind eine Annahme je Rohrende (beim Rohr einstellbar). T-Stücke, Muffen und Versprünge zählen nicht mit. Fußbodenheizungsrohr wird gebogen und braucht keine Bögen.</p>`;
+ if(bt.length)h+=`<h3>Bögen und Winkel</h3><table><tr><td></td><td><b>90°</b></td><td><b>45°</b></td></tr>${bt.map(r=>`<tr><td><b style="color:${MEDIA[r.medium][1]}">${MEDIA[r.medium][4]}</b> ${r.size}${r.end?` <span class="mute">inkl. ${r.end} senkrecht</span>`:""}</td><td>${r.b90+r.end}</td><td>${r.b45}</td></tr>`).join("")}</table><p class="mute">Gezählt aus dem gezeichneten Verlauf. Senkrechte Bögen sind eine Annahme je Rohrende (beim Rohr einstellbar). T-Stücke, Reduzierungen und Muffen stehen unter „Formteile“. Fußbodenheizungsrohr wird gebogen und braucht keine Bögen.</p>`;
  for(const g of hg)h+=`<h3>${esc(g.man)} · ${esc(g.floor)}</h3><p>${g.ports?`${g.rows.length} von ${g.ports} Anschlüssen belegt`:"Noch kein Verteiler gesetzt"}${g.mf?`<br>${mfSizes(g.mf)}`:""}</p><table>${g.rows.map(x=>`<tr><td><b style="color:${x.r.color}">K${x.port||"–"}</b> ${esc(x.room)} <span class="mute">VA ${cmTxt(x.r.h.spacing)} · ${cmTxt(x.area)} m²</span></td><td${x.r.long||x.r.wall||x.r.over?' class="bad"':""}>${cmTxt(Math.round(x.r.total/100))} m${x.r.long?" !":""}</td></tr>`).join("")}</table>`;
  if(hg.length)h+=`<p>Heizkreise gesamt: <b>${hg.reduce((a,g)=>a+g.rows.length,0)}</b> · Rohr: <b>${cmTxt(Math.round(hg.reduce((a,g)=>a+g.rows.reduce((b,x)=>b+x.r.total,0),0)/100))} m</b>${fbhTotals(P.floors).map(t=>`<br>davon ${t.pipe}: ${cmTxt(Math.round(t.len/100))} m`).join("")}</p>`;
  if(rooms.length)h+=`<h3>Räume</h3><table>${rooms.map(r=>`<tr><td>${esc(r.name)} <span class="mute">${esc(r.floor)}</span></td><td>${sqm(r.f.net)}</td></tr>`).join("")}</table>`;
@@ -2096,6 +2114,7 @@ function sanCsv(){
  }
  for(const x of heatRows(P.floors))lines.push([x.f.name,"Heizkreis "+x.r.nr+" VA "+cmTxt(x.r.h.spacing)+" cm"+(x.mf?" Rohr "+x.mf.pipe:""),x.room,"","","",[x.r.loop.spiral?"Schnecke":"Mäander",x.r.long?"zu lang":""].filter(Boolean).join(" | "),metres(x.r.total),cmTxt(x.area),1]);
  for(const r of bendTotals(P.floors)){if(r.b90+r.end)lines.push(["alle","Bogen 90° "+MEDIA[r.medium][0]+" "+r.size,r.b90+r.end+" Stück","","","",r.end?"davon "+r.end+" senkrecht":"","","",""]);if(r.b45)lines.push(["alle","Winkel 45° "+MEDIA[r.medium][0]+" "+r.size,r.b45+" Stück","","","","","","",""])}
+ if(window.awCsv)awCsv(lines);
  return saveFile(P.name+" - Sanitär-Heizung.csv","﻿"+lines.map(l=>l.map(q).join(";")).join("\r\n"),"text/csv");
 }
 const COUNT={s2:2,s3:3};
@@ -2180,13 +2199,13 @@ function sanitize(p){
    n.sitems.forEach(i=>{if(isManifold(i)){i.ports=Math.max(2,Math.min(14,Math.round(i.ports||8)));i.pipe=FBHPIPES.includes(i.pipe)?i.pipe:"16×2";i.conn=CONNS.includes(i.conn)?i.conn:"Ø22"}else{delete i.ports;delete i.pipe;delete i.conn}
     /* bis 2.4 hing der Unterputz-Schrank vor der Wand: hinein setzen */
     if(recessed(i))for(const w of n.walls){const r=proj(i,w),front=w.thick/2+i.d/2;if(r.d>0&&Math.abs(r.d-front)<2&&r.t>=0&&r.t<=1){const nx=(i.x-r.x)/r.d,ny=(i.y-r.y)/r.d,turn=Math.atan2(nx,-ny)*180/Math.PI;if(Math.abs(((turn-i.rot)%360+540)%360-180)>3)continue;const go=front-wallOff(i,w);i.x-=nx*go;i.y-=ny*go;break}}});
-   n.spipes.forEach(c=>{c.ends=[0,1,2].includes(+c.ends)&&c.ends!==null&&c.ends!==""?+c.ends:-1;if(!Object.hasOwn(MEDIA,c.medium))c.medium="KW";if(!MEDIA[c.medium][3].includes(c.size)&&!(!["AW","GAS"].includes(c.medium)&&["Ø16","Ø20","Ø26","Ø32","Ø40"].includes(c.size)))c.size=SIZE0[c.medium];c.slope=Math.max(0,num(c.slope));c.extra=num(c.extra)});
+   n.spipes.forEach(c=>{c.ends=[0,1,2].includes(+c.ends)&&c.ends!==null&&c.ends!==""?+c.ends:-1;if(!Object.hasOwn(MEDIA,c.medium))c.medium="KW";if(!MEDIA[c.medium][3].includes(c.size)&&!(!["AW","GAS"].includes(c.medium)&&["Ø16","Ø20","Ø26","Ø32","Ø40"].includes(c.size)))c.size=SIZE0[c.medium];c.slope=Math.max(0,num(c.slope));c.extra=num(c.extra);if(c.medium==="AW")c.mat=["HT","KG","SML"].includes(c.mat)?c.mat:"HT";else delete c.mat});
    n.heat.forEach(h=>{const lim=(v,d,a,b)=>Math.max(a,Math.min(b,v===undefined?d:num(v,d)));h.name=String(h.name??"");h.spacing=lim(h.spacing||15,15,5,50);h.maxlen=lim(h.maxlen||100,100,40,250);h.edge=lim(h.edge,10,0,100);h.reserve=lim(h.reserve,1,0,20);h.count=Math.round(lim(h.count,0,0,20));h.pattern=["maeander","rund"].includes(h.pattern)?h.pattern:"schnecke";h.fill=h.fill==="gleich"?"gleich":"max";h.angle=["0","45","90","135"].includes(String(h.angle))?String(h.angle):"auto";h.man=h.man?id(h.man):"";h.auto=h.auto!==false;h.sig=String(h.sig??"");delete h.feed;delete h.minus});
    const pts_=(a,max=60)=>(Array.isArray(a)?a:[]).slice(0,max).map(q=>({x:num(q?.x),y:num(q?.y)}));
    n.hc.forEach(c=>{c.heat=id(c.heat);c.man=c.man?id(c.man):"";const rect=()=>{const x=c.x||0,y=c.y||0,w=Math.max(20,Math.min(5000,c.w||100)),h_=Math.max(20,Math.min(5000,c.h||100));return[{x,y},{x:x+w,y},{x:x+w,y:y+h_},{x,y:y+h_}]},lim_=v=>Math.max(-100000,Math.min(100000,v));c.pts=pts_(c.pts,120).map(q=>({x:lim_(q.x),y:lim_(q.y)}));let b_=c.pts.length>2?polyBox(c.pts):null;if(!b_||b_.w<10||b_.h<10||b_.w>5000||b_.h>5000)c.pts=rect();boxUp(c);c.round=Math.max(0,Math.min(300,num(c.round,0)));c.via=pts_(c.via);c.path=Array.isArray(c.path)&&c.path.length?pts_(c.path):null});
   n.openings.forEach(o=>o.wall=id(o.wall));
   n.items.forEach(i=>i.circuit=i.circuit?id(i.circuit):"");
-  for(const k of PATHS)n[k].forEach(c=>{c.circuit=c.circuit?id(c.circuit):"";c.pts=(c.pts||[]).map(q=>({x:num(q.x),y:num(q.y),item:q.item?id(q.item):null}))});
+  for(const k of PATHS)n[k].forEach(c=>{c.circuit=c.circuit?id(c.circuit):"";c.pts=(c.pts||[]).map(q=>({x:num(q.x),y:num(q.y),item:q.item?id(q.item):null,...(q.item&&q.port!=null&&Number.isFinite(+q.port)?{port:Math.max(0,Math.min(9,Math.round(+q.port)))}:{})}))});
   n.stairs.forEach(t=>{if(!["gerade","L","U","UW","wendel"].includes(t.form))t.form="gerade";t.gap=Math.max(0,Math.min(300,num(t.gap,15)));t.nz=Math.max(0,Math.round(num(t.nz,0)));t.shift=num(t.shift,0);t.numbers=t.numbers!==false;
   t.adj=Object.fromEntries(Object.entries(t.adj&&typeof t.adj==="object"?t.adj:{}).filter(([k,v])=>/^\d{1,2}$/.test(k)&&Number.isFinite(+v)).map(([k,v])=>[k,+v]));for(const [k,d] of [["w",100],["len",380],["len2",300],["steps",16],["height",280],["rot",0]])t[k]=num(t[k],d);t.steps=Math.max(3,Math.min(80,Math.round(t.steps)));t.n1=Math.max(0,Math.round(num(t.n1,0)));t.dir=t.dir==="ab"?"ab":"auf";t.adjO=Object.fromEntries(Object.entries(t.adjO&&typeof t.adjO==="object"?t.adjO:{}).filter(([k,v])=>/^\d{1,2}$/.test(k)&&Number.isFinite(+v)).map(([k,v])=>[k,+v]));t.info=t.info!==false;});
   n.cables.forEach(c=>{c.no=String(c.no??"");c.desc=String(c.desc??"")});
@@ -2945,7 +2964,7 @@ $("#panel").addEventListener("change",e=>{
  if(k==="oa"||k==="ob"){const r=openFrame(o,faces()),w=r.a.w,[lo,hi]=spanOf(r.a),u=k==="oa"?lo+v+o.w/2:hi-v-o.w/2,l=Math.hypot(w.x2-w.x1,w.y2-w.y1);
   o.t=Math.max(0,Math.min(1,o.t+(u-r.a.u)/l*((w.x2-w.x1)*r.a.ux+(w.y2-w.y1)*r.a.uy>0?1:-1)));commit();all();return}
  if(/^seg\d+$/.test(k)){const n=+k.slice(3),a=o.pts[n-1],b=o.pts[n],l=dist(a,b);if(v>0&&l){const dx=(b.x-a.x)/l*(v-l),dy=(b.y-a.y)/l*(v-l);o.pts.slice(n).forEach(q=>{q.x+=dx;q.y+=dy;q.item=null});commit()}all();return}
- if(sel.kind==="spipes"&&k==="medium"){o.medium=v;o.size=SIZE0[v];o.slope=v==="AW"?2:0;const need=MEDIA[v][5];if(!inView(need))$("#viewSel").value="all";commit();all();return}
+ if(sel.kind==="spipes"&&k==="medium"){o.medium=v;o.size=SIZE0[v];o.slope=v==="AW"?2:0;if(v==="AW")o.mat=o.mat||"HT";else delete o.mat;const need=MEDIA[v][5];if(!inView(need))$("#viewSel").value="all";commit();all();return}
  if(k==="ports"&&isManifold(o)){const old=o.w;o.ports=+v;const a=anchor(o),size=mfWidth(o.type,o.ports);o.w=size;if(a){const [lo,hi]=spanOf(a),half=(size-old)/2,du=Math.abs(a.u-old/2-lo)<1?half:Math.abs(hi-a.u-old/2)<1?-half:0;moveItem(o,o.x+a.ux*du,o.y+a.uy*du)}commit();all();return}
  if(sel.kind==="spipes"&&k==="ends"){o.ends=+v;commit();all();return}
  const before=sel.kind==="walls"?JSON.parse(JSON.stringify(F)):null;
@@ -3037,11 +3056,11 @@ function closePoly(){const p=draft?.pts;if(!p||p.length<3){draft=null;return}for
 function addPoint(t){
  typed="";
  if(tool==="wall"){if(!draft){draft=t;return}if(dist(draft,t)<2)return finish();const closes=F.walls.some(w=>dist(t,{x:w.x1,y:w.y1})<1||dist(t,{x:w.x2,y:w.y2})<1);addWall(draft,t);commit();draft=closes?null:t;return}
- if(!draft){draft={pts:[{x:t.x,y:t.y,item:t.item||null}]};return}
+ if(!draft){draft={pts:[{x:t.x,y:t.y,item:t.item||null,...(t.item&&t.port!=null?{port:t.port}:{})}]};return}
  if(t.close)return closePoly();
  if(dist(draft.pts[draft.pts.length-1],t)<1)return;
  if(t.via)draft.pts.push(t.via);
- draft.pts.push({x:t.x,y:t.y,item:t.item||null});
+ draft.pts.push({x:t.x,y:t.y,item:t.item||null,...(t.item&&t.port!=null?{port:t.port}:{})});
  if(t.item&&tool!=="poly")finish();
 }
 function typedPoint(){
@@ -3125,7 +3144,7 @@ function finish(){
   if(pts.length>1){const first=F[IK()].find(i=>i.id===pts.find(p=>p.item)?.item),base={id:uid(),pts,circuit:first?.circuit||""};
    cleanPath(base);
    if(tool==="cable")F.cables.push({...base,cableType:"",no:nextCableNo(),desc:""});
-   else if(tool==="spipe")F.spipes.push({...base,circuit:"",medium,size:medSize[medium],slope:medium==="AW"?2:0,use:"",route:"",extra:0,ends:-1});
+   else if(tool==="spipe")F.spipes.push({...base,circuit:"",medium,size:medSize[medium],slope:medium==="AW"?2:0,...(medium==="AW"?{mat:"HT"}:{}),use:"",route:"",extra:0,ends:-1});
    else if(tool==="pipe")F.pipes.push({...base,circuit:"",size:pipeSize,use:"",route:"",extra:0});
    else F.leds.push({...base,name:"",wpm:14.4,volt:24,kelvin:"",height:250});
    commit();panel()}}
@@ -3384,7 +3403,7 @@ function listTables(floors){
    t.push({title:`Heizkreisliste ${g.man} (${g.floor})${g.ports?` – ${g.rows.length} von ${g.ports} Anschlüssen belegt`:""}${g.mf?` – ${mfSizes(g.mf)}`:""}`,cols:[["Kreis",8],["Raum",22],["Abstand",10],["Verlegeart",13],["Fläche m²",10],["Schleife m",11],["Zuleitung m",11],["Rohr m",15]],rows})}
   const ft=fbhTotals(floors);if(ft.length)t.push({title:"Fußbodenheizungsrohr (inkl. Zuleitung und Zuschlag)",cols:[["Rohr",40],["Kreise",20],["Länge m",40]],rows:ft.map(r=>[r.pipe,r.n,cmTxt(Math.round(r.len/10)/10)])});
   const pt=spipeTotals(floors);if(pt.length)t.push({title:"Rohrleitungen (inkl. Zuschlag)",cols:[["Medium",40],["Dimension",20],["Stränge",15],["Länge",25]],rows:pt.map(r=>[MEDIA[r.medium][0],r.size,r.n,m(r.len)])});
-  const bt=bendTotals(floors);if(bt.length)t.push({title:"Bögen und Winkel (aus dem gezeichneten Verlauf)",cols:[["Medium",32],["Dimension",14],["90° im Grundriss",14],["90° senkrecht an Enden",18],["90° gesamt",11],["45°",11]],rows:bt.map(r=>[MEDIA[r.medium][0],r.size,r.b90,r.end,r.b90+r.end,r.b45])});
+  if(window.awTable)awTable(floors,t);const bt=bendTotals(floors);if(bt.length)t.push({title:"Bögen und Winkel (aus dem gezeichneten Verlauf)",cols:[["Medium",32],["Dimension",14],["90° im Grundriss",14],["90° senkrecht an Enden",18],["90° gesamt",11],["45°",11]],rows:bt.map(r=>[MEDIA[r.medium][0],r.size,r.b90,r.end,r.b90+r.end,r.b45])});
   const ob=floors.flatMap(f=>sanCounts(f).map(r=>[f.name,r.name,r.n]));if(ob.length)t.push({title:"Objekte und Anschlüsse",cols:[["Etage",25],["Element",60],["Anzahl",15]],rows:ob});
  }else{
   const b=bom().filter(r=>floors.some(f=>f.name===r.floor));if(b.length)t.push({title:"Elementliste",cols:[["Etage",25],["Element",60],["Anzahl",15]],rows:b.map(r=>[r.floor,plain(r.name),r.n])});
@@ -5036,6 +5055,206 @@ let sheetSel="";
 /* Startseite: ein Tipp öffnet das Projekt */
 $("#stList").addEventListener("click",e=>{if(!phoneOn)return;const b=e.target.closest(".stRow");if(!b)return;e.stopImmediatePropagation();const r=startRows()[+b.dataset.i];if(r)openStart(r)},true);
 phoneSetup();
+
+/* ---------- PC-Startseite: Projekte (Ordner) mit mehreren Plänen und Projektangaben ---------- */
+if(window.desktop&&DESK.projects){document.body.classList.add("pjMode");
+ const PI_KEYS=[["projekt","Projektname / Bauvorhaben"],["bauherr","Bauherr / Kunde"],["ort","Anschrift"],["planer","Planer"],["firma","Firma"],["plannr","Plan-Nr. (Präfix)"]];
+ const ST_OPT=["Planung","Angebot","In Ausführung","Abgeschlossen"];
+ const fmtT=t=>t?new Date(t).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"}):"";
+ const pj={list:[],open:new Set(),sel:null};try{for(const d of JSON.parse(localStorage.getItem("planer-pj-open")||"[]"))pj.open.add(d)}catch{}
+ const keepOpen=()=>{try{localStorage.setItem("planer-pj-open",JSON.stringify([...pj.open]))}catch{}};
+ const pjName=p=>p.info.projekt||p.name;
+ showStart=async function(){if(!desk.on)return;showLib(false);$("#fileMenu").open=false;draft=null;typed="";$("#start").hidden=false;$("#stFilter").value="";
+  $("#stList").innerHTML=`<p class="mute">Projekte werden geladen …</p>`;const token=++start.token;let list=[];try{list=await DESK.projects()}catch{toast("Die Projektliste konnte nicht gelesen werden.")}
+  if(token!==start.token)return;for(const p of list)p.plans.sort((a,b)=>b.mtime-a.mtime);list.sort((a,b)=>(b.plans[0]?.mtime||0)-(a.plans[0]?.mtime||0));pj.list=list;
+  if(!pj.sel||!pjFind(pj.sel)){const cur=desk.path&&list.find(p=>p.plans.some(x=>x.path===desk.path));pj.sel=cur?{dir:cur.dir,path:desk.path}:list[0]?{dir:list[0].dir}:null;if(cur)pj.open.add(cur.dir)}
+  renderStartList()};
+ function pjFind(s){const p=pj.list.find(p=>p.dir===s.dir);if(!p)return null;if(!s.path)return{p};const x=p.plans.find(x=>x.path===s.path);return x?{p,x}:null}
+ renderStartList=function(){const q=$("#stFilter").value.trim().toLowerCase(),dirty=deskDirty();
+  const match=(p,x)=>!q||[pjName(p),p.info.bauherr,p.info.ort,p.dir,x?.name,x?.title].join(" ").toLowerCase().includes(q);
+  let h=`<div class="pjHead"><span>Projekt / Plan</span><span>Bauherr · Planer</span><span>Stand</span><span>Geändert</span></div>`;
+  if(dirty)h+=`<button class="pjPlan pjCur" data-cur="1"><span>● ${esc(P.name)}</span><span>${desk.path?"Änderungen noch nicht gespeichert":"Noch in keiner Datei gespeichert"}</span><span></span><span>jetzt</span></button>`;
+  for(const p of pj.list){const plans=p.plans.filter(x=>match(p,x));if(q&&!plans.length&&!match(p))continue;const open=pj.open.has(p.dir)||!!q,selP=pj.sel&&pj.sel.dir===p.dir&&!pj.sel.path;
+   const st=p.info.status?`<i class="pjSt s${ST_OPT.indexOf(p.info.status)}">${esc(p.info.status)}</i>`:"";
+   h+=`<button class="pjRow${selP?" on":""}" data-dir="${esc(p.dir)}"><span><b class="pjTw">${open?"▾":"▸"}</b> 📁 <b>${esc(pjName(p))}</b> ${st}</span><span>${esc(p.info.bauherr||"")}</span><span>${p.plans.length} ${p.plans.length===1?"Plan":"Pläne"}</span><span>${esc(fmtT(p.plans[0]?.mtime))}</span></button>`;
+   if(p.error)h+=`<div class="pjErr">Ordner nicht erreichbar: ${esc(p.error)}</div>`;
+   if(open)for(const x of plans){const on=pj.sel&&pj.sel.path===x.path;h+=`<button class="pjPlan${on?" on":""}" data-dir="${esc(p.dir)}" data-path="${esc(x.path)}"><span>${x.path===desk.path?"◉ ":""}${esc(x.name)}${x.issues?` <i class="pjIss" title="offene Mängel">${x.issues}</i>`:""}</span><span>${esc(x.planer||p.info.planer||"")}</span><span>${x.rev?`Index ${esc(x.rev.i)} · ${esc(x.rev.date)}`:x.version?esc(x.version):"–"}</span><span>${esc(fmtT(x.mtime))}</span></button>`}
+   if(open&&!plans.length&&!p.error)h+=`<div class="pjErr mute">Keine Pläne in diesem Ordner.</div>`}
+  if(!pj.list.length)h+=`<p class="mute" style="padding:16px">Noch keine Projekte. Lege oben ein neues Projekt an oder füge einen vorhandenen Ordner hinzu.</p>`;
+  $("#stList").innerHTML=h;
+  $("#stList").querySelectorAll(".pjRow").forEach(b=>{b.onclick=e=>{const d=b.dataset.dir;if(e.target.closest(".pjTw")||pj.sel?.dir===d&&!pj.sel.path){pj.open.has(d)?pj.open.delete(d):pj.open.add(d);keepOpen()}pj.sel={dir:d};renderStartList()};b.ondblclick=()=>{const d=b.dataset.dir;pj.open.has(d)?pj.open.delete(d):pj.open.add(d);keepOpen();renderStartList()}});
+  $("#stList").querySelectorAll(".pjPlan[data-path]").forEach(b=>{b.onclick=()=>{pj.sel={dir:b.dataset.dir,path:b.dataset.path};renderStartList()};b.ondblclick=()=>pjOpenPlan(b.dataset.path)});
+  const c=$("#stList .pjCur");if(c)c.onclick=()=>{hideStart();fit()};
+  renderSide()};
+ selectStart=()=>renderSide();
+ async function pjOpenPlan(path){if(path===desk.path&&!deskDirty()){hideStart();fit();return}guard(async()=>openResult(await DESK.recentOpen(path)))}
+ openStart=row=>{if(row&&row.key)pjOpenPlan(row.key)};
+ /* Projektangaben in jeden geöffneten Plan übernehmen */
+ const _or=openResult;openResult=async function(r){if(r&&r.path&&r.text){try{const dir=r.path.replace(/[\\/][^\\/]*$/,""),inf=(await DESK.projInfo(dir)).info||{};if(Object.keys(inf).length){const j=JSON.parse(r.text.replace(/^﻿/,""));j.meta=j.meta||{};for(const [k] of PI_KEYS)if(inf[k]&&k!=="plannr")j.meta[k]=inf[k];r={...r,text:JSON.stringify(j),infoApplied:true}}}catch(e){}}return _or(r)};
+ renderSide=async function(){const side=$("#stSide"),s=pj.sel,f=s&&pjFind(s);const token=++start.token;
+  if(!f){side.innerHTML=`<p class="mute">Wähle links ein Projekt oder einen Plan.</p>`;return}
+  const p=f.p;
+  if(!f.x){/* Projekt */
+   const last=p.plans[0],withRev=p.plans.filter(x=>x.rev).sort((a,b)=>b.mtime-a.mtime)[0];
+   side.innerHTML=`<h2>📁 ${esc(pjName(p))}</h2><p class="mute pjDir" title="${esc(p.dir)}">${esc(p.dir)}</p>
+   <div class="pjForm">${PI_KEYS.map(([k,l])=>`<label class="f"><span>${l}</span><input data-pi="${k}" value="${esc(p.info[k]||"")}" ${k==="projekt"?`placeholder="${esc(p.name)}"`:""}></label>`).join("")}
+   <label class="f"><span>Status</span><select data-pi="status"><option value="">–</option>${ST_OPT.map(o=>`<option ${p.info.status===o?"selected":""}>${o}</option>`).join("")}</select></label>
+   <label class="f pjNote"><span>Notiz</span><textarea data-pi="notiz" rows="3">${esc(p.info.notiz||"")}</textarea></label></div>
+   <button class="primary" id="pjSave" disabled>Angaben speichern</button>
+   <div class="pjFacts"><div><small>Pläne</small><b>${p.plans.length}</b></div><div><small>Zuletzt geändert</small><b>${esc(last?last.name:"–")}</b><small>${esc(fmtT(last?.mtime))}</small></div><div><small>Letzter Planstand</small><b>${withRev?`${esc(withRev.name)} · Index ${esc(withRev.rev.i)}`:"–"}</b><small>${withRev?esc(withRev.rev.date+" "+withRev.rev.text):""}</small></div></div>
+   <button id="pjNewPlan">＋ Neuer Plan in diesem Projekt</button><button id="pjReveal">Ordner im Explorer öffnen</button>${p.own?`<button id="pjRemove">Aus der Liste entfernen</button>`:""}
+   <p class="mute">Die Angaben gelten für alle Pläne des Projekts und erscheinen im Plankopf, sobald du einen Plan öffnest.</p>`;
+   const save=$("#pjSave");side.querySelectorAll("[data-pi]").forEach(e=>e.oninput=()=>save.disabled=false);
+   save.onclick=async()=>{const info={};side.querySelectorAll("[data-pi]").forEach(e=>{if(e.value.trim())info[e.dataset.pi]=e.value.trim()});const r=await DESK.projSaveInfo(p.dir,info);if(r.error)return toast("Speichern fehlgeschlagen: "+r.error);p.info=info;toast("Projektangaben gespeichert.");
+    if(desk.path&&p.plans.some(x=>x.path===desk.path)){P.meta=P.meta||{};for(const [k] of PI_KEYS)if(info[k]&&k!=="plannr")P.meta[k]=info[k];commit();try{plankopfUI()}catch{}}renderStartList()};
+   $("#pjNewPlan").onclick=()=>pjNewPlan(p);$("#pjReveal").onclick=()=>DESK.projReveal(p.dir);
+   if($("#pjRemove"))$("#pjRemove").onclick=()=>modal("Aus der Liste entfernen",`„${pjName(p)}“ verschwindet nur aus der Liste. Der Ordner und die Pläne bleiben erhalten.`,[["Entfernen",async()=>{await DESK.projRemove(p.dir);pj.sel=null;showStart()}]]);
+   return}
+  /* Plan */
+  const x=f.x;side.innerHTML=`<h2>${esc(x.name)}</h2><p class="mute">📁 ${esc(pjName(p))}</p><p class="mute">Vorschau wird geladen …</p>`;
+  let plan=null;try{const r=await DESK.recentRead(x.path);if(r.text)plan=parsePlan(r.text)}catch{}if(token!==start.token)return;
+  side.innerHTML=`<h2>${esc(x.name)}</h2><p class="mute">📁 ${esc(pjName(p))}</p>${plan?previewHTML(plan):`<p class="mute">Vorschau nicht möglich.</p>`}
+   <div class="pjFacts"><div><small>Planer</small><b>${esc(x.planer||p.info.planer||"–")}</b></div><div><small>Planstand</small><b>${x.rev?"Index "+esc(x.rev.i):esc(x.version||"–")}</b><small>${x.rev?esc(x.rev.date+" · "+x.rev.text):""}</small></div><div><small>Geändert</small><b>${esc(fmtT(x.mtime))}</b>${x.issues?`<small>${x.issues} offene Mängel</small>`:""}</div></div>
+   <button class="primary" id="pjOpen">${x.path===desk.path&&!deskDirty()?"Weiterarbeiten":"Plan öffnen"}</button><button id="stBackups">Ältere Sicherungen ansehen</button><button id="pjCopy">Kopie als neuer Plan im Projekt</button>`;
+  $("#pjOpen").onclick=()=>pjOpenPlan(x.path);
+  $("#pjCopy").onclick=()=>ask("Kopie anlegen","Name des neuen Plans:",x.name+" Kopie",async v=>{v=String(v||"").trim();if(!v||!plan)return;const n=JSON.parse(JSON.stringify(plan));n.name=v;delete n.revs;const r=await DESK.planCreate(p.dir,v,JSON.stringify(n));if(r.error)return toast(r.error);toast("Plan angelegt.");showStart()});
+  $("#stBackups").onclick=async()=>{const r=await DESK.backups(x.path);if(r.error)return toast("Sicherungen nicht lesbar: "+r.error);const l=r.list||[];
+   const box=panelModal(`<b>Sicherungen von „${esc(x.name)}“</b>${l.length?`<div style="max-height:50vh;overflow:auto"><table class="ralT"><tbody>${l.map((b,i)=>`<tr><td>${esc(b.label)}${b.auto?` <small class="mute">automatisch</small>`:""}</td><td style="text-align:right"><button data-bo="${i}">Öffnen</button></td></tr>`).join("")}</tbody></table></div>`:`<p class="mute">Keine Sicherungen.</p>`}<div class="row"><button id="boClose">Schließen</button></div>`);
+   box.querySelector("#boClose").onclick=closeModal;box.querySelectorAll("[data-bo]").forEach(b=>b.onclick=()=>{closeModal();guard(async()=>openResult(await DESK.backupOpen(x.path,l[+b.dataset.bo].file)))})}};
+ function pjNewPlan(p){const others=p.plans;
+  const box=panelModal(`<b>Neuer Plan in „${esc(pjName(p))}“</b><label class="f" style="display:block"><span>Name des Plans</span><input id="npName" value="${esc(others.length?"Neuer Plan":"Grundriss EG")}"></label>
+   <label class="f" style="display:block"><span>Inhalt</span><select id="npFrom"><option value="">leerer Plan</option>${others.map((x,i)=>`<option value="${i}">Grundriss von „${esc(x.name)}“ übernehmen (ohne Elektro und Sanitär)</option>`).join("")}</select></label>
+   <div class="row"><button id="npCancel">Abbrechen</button><button id="npGo" class="primary">Anlegen und öffnen</button></div>`);
+  box.querySelector("#npCancel").onclick=closeModal;
+  box.querySelector("#npGo").onclick=async()=>{const name=box.querySelector("#npName").value.trim()||"Plan",from=box.querySelector("#npFrom").value;let n;
+   if(from!==""){try{const r=await DESK.recentRead(others[+from].path);const src=parsePlan(r.text);n=src;n.floors=src.floors.map(fl=>({...fl,items:[],pipes:[],cables:[],leds:[],sitems:[],spipes:[],heat:[],issues:[]}));delete n.revs}catch{return toast("Vorlage nicht lesbar.")}}else n=newProject();
+   n.name=name;n.meta=n.meta||{};for(const [k] of PI_KEYS)if(p.info[k]&&k!=="plannr")n.meta[k]=p.info[k];
+   const r=await DESK.planCreate(p.dir,name,JSON.stringify(sanitize(n)));if(r.error)return toast(r.error);closeModal();guard(async()=>openResult(await DESK.recentOpen(r.path)))}}
+ function pjNewProject(){const box=panelModal(`<b>Neues Projekt</b><p class="mute">Ein Projekt ist ein Ordner mit beliebig vielen Plänen (z. B. Grundriss EG, Grundriss OG, Elektro, Sanitär). Danach wählst du, wo der Ordner angelegt wird, z. B. in OneDrive\\Planer oder auf dem NAS.</p>
+  ${PI_KEYS.map(([k,l])=>`<label class="f" style="display:block"><span>${l}</span><input data-np="${k}" ${k==="projekt"?'placeholder="z. B. Mayr Florian, Albris 228a"':""}></label>`).join("")}
+  <label class="f" style="display:block"><span>Erster Plan</span><input id="npFirst" value="Grundriss EG"></label>
+  <div class="row"><button id="npCancel">Abbrechen</button><button id="npGo" class="primary">Ordner wählen und anlegen</button></div>`);
+  box.querySelector("#npCancel").onclick=closeModal;
+  box.querySelector("#npGo").onclick=()=>{const info={};box.querySelectorAll("[data-np]").forEach(e=>{if(e.value.trim())info[e.dataset.np]=e.value.trim()});if(!info.projekt)return toast("Bitte einen Projektnamen eingeben.");
+   const first=box.querySelector("#npFirst").value.trim()||"Grundriss EG";guard(async()=>{const n=newProject();n.name=first;n.meta={...(n.meta||{})};for(const [k] of PI_KEYS)if(info[k]&&k!=="plannr")n.meta[k]=info[k];
+    const r=await DESK.projCreate(info.projekt,info,{name:first,text:JSON.stringify(sanitize(n))});if(r.canceled)return;if(r.error)return toast("Anlegen fehlgeschlagen: "+r.error);closeModal();pj.open.add(r.dir);keepOpen();openResult(await DESK.recentOpen(r.path))})}}
+ $("#stNew").onclick=()=>pjNewProject();
+ {const b=document.createElement("button");b.id="stAddDir";b.textContent="Projektordner hinzufügen";b.title="Einen vorhandenen Ordner mit Plänen in die Liste aufnehmen";b.onclick=async()=>{const r=await DESK.projAdd();if(r.dir){pj.sel={dir:r.dir};pj.open.add(r.dir);keepOpen();showStart()}};$("#stFile").before(b)}
+ $("#stFilter").oninput=()=>renderStartList();$("#stFilter").placeholder="Projekte und Pläne durchsuchen …";
+}
+
+/* ---------- Sanitär: Anschlusspunkte an Objekten, Abwasser mit echten Formteilen ---------- */
+/* Anschlüsse je Objekt in Objekt-Koordinaten (u = Breite, v = Tiefe, +v = Wandseite). Abwasser-DN nach DIN 1986-100 (Einzelanschluss). */
+const PORTS={
+ sh_wc:(w,d)=>[["AW","DN100",0,d/2-5],["KW","Ø15",-w/2+5,d/2-3]],
+ sh_ur:(w,d)=>[["AW","DN50",0,d/2-5],["KW","Ø15",-w/2+6,d/2-3]],
+ sh_bd:(w,d)=>[["AW","DN40",0,d/2-5],["KW","Ø15",w/2-6,d/2-3],["WW","Ø15",-w/2+6,d/2-3]],
+ sh_hwb:(w,d)=>[["AW","DN40",0,d/2-6],["KW","Ø15",w/2-8,d/2-3],["WW","Ø15",-w/2+8,d/2-3]],
+ sh_wt:(w,d)=>[["AW","DN40",0,d/2-6],["KW","Ø15",10,d/2-3],["WW","Ø15",-10,d/2-3]],
+ sh_dwt:(w,d)=>[-w/4,w/4].flatMap(u=>[["AW","DN40",u,d/2-6],["KW","Ø15",u+10,d/2-3],["WW","Ø15",u-10,d/2-3]]),
+ sh_bw:(w,d)=>[["AW","DN50",-w/2+20,0],["KW","Ø15",-w/2+14,d/2-3],["WW","Ø15",-w/2+26,d/2-3]],
+ sh_du:(w,d)=>[["AW","DN50",0,0],["KW","Ø15",10,d/2-3],["WW","Ø15",-10,d/2-3]],
+ sh_sp:(w,d)=>[["AW","DN50",-w/4,d/2-14],["KW","Ø15",-w/4+10,d/2-3],["WW","Ø15",-w/4-10,d/2-3]],
+ sh_aus:(w,d)=>[["AW","DN50",0,d/2-6],["KW","Ø15",10,d/2-3],["WW","Ø15",-10,d/2-3]],
+ sh_wm:(w,d)=>[["AW","DN50",w/4,d/2-4],["KW","Ø15",-w/4,d/2-4]],
+ sh_gsp:(w,d)=>[["AW","DN50",w/4,d/2-4],["KW","Ø15",-w/4,d/2-4]]};
+const PORT_SHORT={AW:"AW",KW:"KW",WW:"WW"};
+function itemPorts(i){const f=PORTS[i.type];if(!f)return[];const w=i.w||objSize(i.type).w,d=i.d||objSize(i.type).d,a=(i.rot||0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+ return f(w,d).map(([m,size,u,v],k)=>({k,m,size,x:i.x+u*c-v*s,y:i.y+u*s+v*c}))}
+const portUsed=(fl,i,p)=>fl.spipes.some(c=>c.pts.some(q=>q.item===i.id&&q.port===p.k||dist(q,p)<1.5));
+/* Anschluss oder Abwasserrohr fangen */
+function portTarget(p){if(!san()||window.__bau||tool!=="spipe")return null;const tol=Math.max(5,13/view.z),drafting=!!draft?.pts;let best=null,bd=tol;
+ for(const i of F.sitems)for(const q of itemPorts(i)){if(drafting&&q.m!==medium)continue;if(q.m==="AW"&&!inView("waste")||q.m!=="AW"&&!inView("water"))continue;const d_=dist(p,q);if(d_<bd){bd=d_;best={x:q.x,y:q.y,item:i.id,port:q.k,pm:q.m,psize:q.size}}}
+ if(best)return best;
+ {const t2=Math.max(4,9/view.z);for(const c of F.spipes){if(c.medium!==medium||!inView(MEDIA[c.medium][5]))continue;for(let k=1;k<c.pts.length;k++){const a=c.pts[k-1],b=c.pts[k],dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/L2)),q={x:a.x+dx*t,y:a.y+dy*t},d_=dist(p,q);if(d_<bd&&d_<t2){bd=d_;best={x:q.x,y:q.y,item:null,onPipe:c.id}}}}}
+ return best}
+{const _ct=cableTarget;cableTarget=function(p){return portTarget(p)||_ct(p)}}
+/* Start an einem Anschluss: Medium und Dimension übernehmen */
+{const _ap=addPoint;addPoint=function(t){if(tool==="spipe"&&!draft&&t&&t.pm&&MEDIA[t.pm]){medium=t.pm;if(MEDIA[t.pm][3].includes(t.psize))medSize[t.pm]=t.psize;try{toolbar()}catch(e){}}
+ const r=_ap(t);if(t&&t.onPipe&&draft?.pts&&draft.pts.length>1)finish();return r}}
+/* Abwasser zusätzlich auf 15°/30°-Schritte fangen (HT-Bögen) */
+{const _np=nextPoint;nextPoint=function(p,free){const r=_np(p,free),prev=draft?.pts?.[draft.pts.length-1];
+ if(tool==="spipe"&&r&&!r.item&&!r.onPipe&&prev){const op=portTarget(r);if(op&&op.onPipe)return op}
+ if(tool!=="spipe"||medium!=="AW"||free||!prev||!r||r.item||r.via||r.close||r.onPipe||straightMode!=="auto")return r;
+ const dx=r.x-prev.x,dy=r.y-prev.y,l=Math.hypot(dx,dy);if(l<5)return r;const deg=Math.atan2(dy,dx)*180/Math.PI,s15=Math.round(deg/15)*15;
+ if(Math.abs(deg-s15)<=2.5&&s15%45){const a=s15*Math.PI/180;return{x:prev.x+Math.cos(a)*l,y:prev.y+Math.sin(a)*l,item:null}}return r}}
+/* Rohrenden bleiben am Anschluss, auch wenn das Objekt verschoben oder gedreht wird */
+function portFix(fl){for(const c of fl.spipes||[])c.pts.forEach((q,j,a)=>{if(!q.item||q.port==null)return;const it=fl.sitems.find(i=>i.id===q.item),pp=it&&itemPorts(it).find(x=>x.k===q.port);if(!pp){delete q.port;return}
+ if(Math.abs(pp.x-q.x)<.01&&Math.abs(pp.y-q.y)<.01)return;for(const n of [a[j-1],a[j+1]]){if(!n||n.item||n===a[0]||n===a[a.length-1])continue;if(Math.abs(n.x-q.x)<.5)n.x=pp.x;else if(Math.abs(n.y-q.y)<.5)n.y=pp.y}q.x=pp.x;q.y=pp.y})}
+{const _mi=moveItem;moveItem=function(o,x,y){_mi(o,x,y);try{portFix(F)}catch(e){}}}
+{const _cm=commit;commit=function(){try{for(const fl of P.floors)portFix(fl)}catch(e){}return _cm()}}
+/* Anschlusspunkte zeichnen */
+{const _ov=overlaySVG;overlaySVG=function(){let h=_ov();try{if(!san()||window.__bau)return h;const z=view.z,act=tool==="spipe",r=(act?4.2:3)/z,fs=9/z;
+ for(const i of F.sitems)for(const q of itemPorts(i)){if(q.m==="AW"&&!inView("waste")||q.m!=="AW"&&!inView("water"))continue;const col=MEDIA[q.m][1],used=portUsed(F,i,q),dim=act&&draft?.pts&&q.m!==medium;
+  h+=`<g class="sanPort" opacity="${dim?.25:1}"><circle cx="${q.x}" cy="${q.y}" r="${r}" fill="${used?col:"#fff"}" stroke="${col}" stroke-width="${1.6/z}"/>${act&&z>.45?`<text x="${q.x}" y="${q.m==="AW"?q.y+r+fs*.95:q.y-r-2/z}" font-size="${fs}" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" fill="${col}" stroke="#fff" stroke-width="${2.4/z}" paint-order="stroke">${q.m==="AW"?q.size:PORT_SHORT[q.m]}</text>`:""}</g>`}}catch(e){}return h}}
+
+/* ---------- Formteile aus dem gezeichneten Verlauf (alle Medien) ---------- */
+const AWN=s=>parseInt(String(s).replace(/\D/g,""))||0;
+const AW_ANG=[[15,15],[30,30],[45,45],[67,67.5],[87,87.5]];
+function awDefl(a,b,c){const u={x:b.x-a.x,y:b.y-a.y},v={x:c.x-b.x,y:c.y-b.y},lu=Math.hypot(u.x,u.y),lv=Math.hypot(v.x,v.y);if(lu<1||lv<1)return 0;return Math.acos(Math.max(-1,Math.min(1,(u.x*v.x+u.y*v.y)/(lu*lv))))*180/Math.PI}
+function awBends(deg){if(deg<8)return[];if(deg>100)return[87,...awBends(deg-87.5)];let best=AW_ANG[0];for(const x of AW_ANG)if(Math.abs(deg-x[1])<Math.abs(deg-best[1]))best=x;return[best[0]]}
+function awBendText(a,b,c){const l=awBends(awDefl(a,b,c));return l.length?l.map(x=>x+"°").join("+"):"–"}
+const ang2=(a,b)=>Math.acos(Math.max(-1,Math.min(1,a.x*b.x+a.y*b.y)))*180/Math.PI;
+const unitV=(a,b)=>{const l=Math.hypot(b.x-a.x,b.y-a.y)||1;return{x:(b.x-a.x)/l,y:(b.y-a.y)/l}};
+const sz=s=>String(s).replace(/^(DN|Ø)/,"");
+function fitAnalyse(fl){const rows={},warn=[],marks=[];
+ const add=(medium,name,size,n=1,note="")=>{const k=medium+"|"+name+"|"+size;(rows[k]??={medium,name,size,n:0,note:""}).n+=n;if(note&&!rows[k].note.includes(note))rows[k].note=(rows[k].note?rows[k].note+", ":"")+note};
+ const mark=(x,y,t,medium)=>marks.push({x,y,t,col:MEDIA[medium][1],medium});
+ const all=(fl.spipes||[]).filter(c=>c.pts.length>1),mat=c=>c.mat||"HT";
+ /* Abwasser: Bögen im Verlauf und an Anschlüssen, Prüfungen */
+ for(const c of all.filter(c=>c.medium==="AW")){for(let k=1;k<c.pts.length-1;k++)for(const a of awBends(awDefl(c.pts[k-1],c.pts[k],c.pts[k+1])))add("AW",`${mat(c)}-Bogen ${a}°`,c.size);
+  const ev=endBends(fl,c);if(ev)add("AW",`${mat(c)}-Bogen 87°`,c.size,ev,"senkrecht am Anschluss");
+  if(c.slope<.5)warn.push(`${pipeName(c)}: Gefälle unter 0,5 %`);
+  for(const q of [c.pts[0],c.pts[c.pts.length-1]]){if(q.item==null||q.port==null)continue;const it=fl.sitems.find(i=>i.id===q.item),pp=it&&itemPorts(it).find(x=>x.k===q.port);if(pp&&pp.m==="AW"&&AWN(c.size)<AWN(pp.size)&&!(it.type==="sh_wc"&&AWN(c.size)>=90))warn.push(`${plain(SYM[it.type][0])}: Anschluss ${pp.size}, Rohr nur ${c.size}`)}}
+ /* Knoten: Rohrenden, die nicht an einem Objekt/Anschluss enden, je Medium zusammenfassen */
+ const ends=[];for(const c of all)for(const [e,nx] of [[c.pts[0],c.pts[1]],[c.pts[c.pts.length-1],c.pts[c.pts.length-2]]])if(!e.item)ends.push({c,e,nx});
+ const used=new Set;
+ for(const s0 of ends){if(used.has(s0))continue;const grp=ends.filter(x=>!used.has(x)&&x.c.medium===s0.c.medium&&dist(x.e,s0.e)<2.5);grp.forEach(x=>used.add(x));
+  const M=s0.c.medium,P0=s0.e,arms=grp.map(x=>({c:x.c,size:x.c.size,d:unitV(P0,x.nx),end:true}));
+  for(const d of all){if(d.medium!==M||grp.some(x=>x.c===d))continue;for(let k=1;k<d.pts.length;k++){const a=d.pts[k-1],b=d.pts[k],dx=b.x-a.x,dy=b.y-a.y,L2=dx*dx+dy*dy||1,t=((P0.x-a.x)*dx+(P0.y-a.y)*dy)/L2;if(t<-.02||t>1.02)continue;if(Math.hypot(P0.x-a.x-dx*t,P0.y-a.y-dy*t)<2.5){
+    const atV=t<.02?k-1:t>.98?k:-1;if(atV===0||atV===d.pts.length-1)break;
+    if(atV>0){arms.push({c:d,size:d.size,d:unitV(P0,d.pts[atV-1])},{c:d,size:d.size,d:unitV(P0,d.pts[atV+1])})}else arms.push({c:d,size:d.size,d:unitV(P0,a)},{c:d,size:d.size,d:unitV(P0,b)});break}}}
+  const n=arms.length,aw=M==="AW",pre=aw?mat(s0.c)+"-":"",cu=x=>aw?x.size:x.size;
+  if(n===1){add(M,aw?pre+"Muffenstopfen":"Stopfen / Kappe",s0.c.size,1,"offenes Ende");mark(P0.x,P0.y,"offen",M);continue}
+  if(n===2){const [A,B]=arms,dev=180-ang2(A.d,B.d);
+   const trans=aw&&(A.c.mat||"HT")!==(B.c.mat||"HT");if(trans){add(M,`Übergang ${A.c.mat||"HT"}/${B.c.mat||"HT"}`,AWN(A.size)>=AWN(B.size)?A.size:B.size);mark(P0.x,P0.y,"Übergang",M)}
+   if(A.size!==B.size){const [g,k]=AWN(A.size)>AWN(B.size)?[A,B]:[B,A];add(M,pre+"Reduzierung",`${g.size}/${k.size}`);mark(P0.x,P0.y,`Red. ${sz(g.size)}/${sz(k.size)}`,M);
+    if(aw)for(const a of awBends(dev))add(M,pre+`Bogen ${a}°`,k.size)}
+   else if(dev<8){if(trans)continue;add(M,aw?pre+"Überschiebmuffe":"Kupplung / Muffe",A.size);mark(P0.x,P0.y,aw?"Muffe":"Kupplung",M)}
+   else if(aw)for(const a of awBends(dev))add(M,pre+`Bogen ${a}°`,A.size);
+   continue}
+  /* T-Stück / Abzweig: Hauptlauf = die zwei Arme, die am ehesten gegenüberliegen */
+  let bi=0,bj=1,bd=-1;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=Math.round(ang2(arms[i].d,arms[j].d)/5)*1e4+(arms[i].c===arms[j].c?5e3:0)+AWN(arms[i].size)+AWN(arms[j].size);if(a>bd){bd=a;bi=i;bj=j}}
+  const main=[arms[bi],arms[bj]],br=arms.filter((x,i)=>i!==bi&&i!==bj),big=main.reduce((p,x)=>AWN(x.size)>AWN(p.size)?x:p,main[0]),small=main.find(x=>x!==big)||big;
+  if(main[0].size!==main[1].size){add(M,pre+"Reduzierung",`${big.size}/${small.size}`)}
+  if(aw){const angs=br.map(b=>{const a=Math.min(ang2(b.d,main[0].d),ang2(b.d,main[1].d));return a>67?87:45});
+   if(br.length===1){add(M,`${pre}Abzweig ${angs[0]}°`,`${big.size}/${br[0].size}`);mark(P0.x,P0.y,`Abzw. ${angs[0]}°`,M)}
+   else if(br.length===2){add(M,`${pre}Doppelabzweig ${angs[0]}°`,`${big.size}/${br[0].size}/${br[1].size}`);mark(P0.x,P0.y,`Doppelabzw. ${angs[0]}°`,M)}
+   else{warn.push(`${br.length+2} Abwasserrohre treffen sich an einem Punkt – bitte prüfen`);mark(P0.x,P0.y,"?",M)}
+   for(const b of br)if(AWN(b.size)>AWN(big.size))warn.push(`Abzweig ${b.size} in kleineres Rohr ${big.size}`)}
+  else{if(br.length===1){const b=br[0];if(b.size===big.size&&small.size===big.size){add(M,"T-Stück",big.size);mark(P0.x,P0.y,"T",M)}else{add(M,"T-Stück reduziert",`${sz(big.size)}×${sz(small.size)}×${sz(b.size)}`);mark(P0.x,P0.y,`T ${sz(big.size)}/${sz(b.size)}`,M)}}
+   else if(br.length===2){add(M,"Kreuzstück",`${sz(big.size)}×${sz(br[0].size)}`,1,"oder 2 T-Stücke");mark(P0.x,P0.y,"Kreuz",M)}
+   else{warn.push(`${MEDIA[M][0]}: ${n} Rohre an einem Punkt – bitte prüfen`);mark(P0.x,P0.y,"?",M)}}}
+ const order=Object.keys(MEDIA);
+ return{rows:Object.values(rows).sort((a,b)=>order.indexOf(a.medium)-order.indexOf(b.medium)||a.name.localeCompare(b.name,"de")||AWN(a.size)-AWN(b.size)),warn,marks}}
+const awAnalyse=fitAnalyse;
+function fitTotals(floors){const all={},warn=[];for(const f of floors){const r=fitAnalyse(f);for(const x of r.rows){const k=x.medium+"|"+x.name+"|"+x.size;(all[k]??={...x,n:0}).n+=x.n}warn.push(...r.warn.map(w=>floors.length>1?f.name+": "+w:w))}
+ const order=Object.keys(MEDIA);return{rows:Object.values(all).sort((a,b)=>order.indexOf(a.medium)-order.indexOf(b.medium)||a.name.localeCompare(b.name,"de")||AWN(a.size)-AWN(b.size)),warn}}
+const awTotals=fitTotals;
+window.awBendText=awBendText;
+/* Plan: Formteile markieren */
+{const _ov2=overlaySVG;overlaySVG=function(){let h=_ov2();try{if(!san()||window.__bau||!$("#showBends")?.checked)return h;
+ for(const mk of fitAnalyse(F).marks){if(!inView(MEDIA[mk.medium][5]))continue;const w=mk.t.length*4.1+4,col=mk.col;
+  h+=`<g pointer-events="none"><rect x="${mk.x-4}" y="${mk.y-4}" width="8" height="8" fill="#fff" stroke="${col}" stroke-width="1.3" transform="rotate(45 ${mk.x} ${mk.y})"/><rect x="${mk.x+7}" y="${mk.y+5}" width="${w}" height="9" rx="2" fill="#fff" fill-opacity=".92" stroke="${col}" stroke-width=".5"/><text x="${mk.x+7+w/2}" y="${mk.y+11.8}" font-size="6.5" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" fill="${col}">${esc(mk.t)}</text></g>`}}catch(e){}return h}}
+/* Liste rechts */
+{const _sl=sanListPanel;sanListPanel=function(){let h=_sl();const t=fitTotals(P.floors);if(!t.rows.length&&!t.warn.length)return h;
+ let box=`<h3>Formteile</h3>`,last="";
+ if(t.rows.length){box+=`<table>`;for(const r of t.rows){if(r.medium!==last){last=r.medium;box+=`<tr><td colspan="2"><b style="color:${MEDIA[r.medium][1]}">${esc(MEDIA[r.medium][0])}</b></td></tr>`}box+=`<tr><td>${esc(r.name)} <b>${esc(r.size)}</b>${r.note?` <span class="mute">${esc(r.note)}</span>`:""}</td><td>${r.n}</td></tr>`}box+=`</table>`}
+ if(t.warn.length)box+=`<div class="awWarn">${t.warn.map(w=>`<p>⚠ ${esc(w)}</p>`).join("")}</div>`;
+ box+=`<p class="mute">Aus dem gezeichneten Verlauf: Endet ein Rohr auf einem anderen, entsteht ein T-Stück bzw. Abzweig. Treffen sich Enden mit anderer Dimension, eine Reduzierung, gerade gleich große Enden eine Muffe/Kupplung. Abwasser-Bögen nach Winkel (15/30/45/67/87°).</p>`;
+ const at=h.indexOf("<h3>Bögen und Winkel");if(at>=0)return h.slice(0,at)+box+h.slice(at);const r2=h.indexOf("<h3>Räume");return r2>=0?h.slice(0,r2)+box+h.slice(r2):h+box}}
+window.awTable=(floors,t)=>{const r=fitTotals(floors);if(r.rows.length)t.push({title:"Formteile (aus dem gezeichneten Verlauf)",cols:[["Medium",20],["Formteil",32],["Dimension",18],["Anzahl",10],["Hinweis",20]],rows:r.rows.map(x=>[MEDIA[x.medium][0],x.name,x.size,x.n,x.note])})};
+window.awCsv=lines=>{for(const x of fitTotals(P.floors).rows)lines.push(["alle",MEDIA[x.medium][0]+": "+x.name+" "+x.size,x.n+" Stück","","","",x.note,"","",""])};
 
 
 tradeUI();tidy();syncAllHeat();last=JSON.stringify(P);toolbar();hist();all();if(bounds())fit();srvInit();deskInit();
