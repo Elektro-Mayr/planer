@@ -207,6 +207,40 @@ body:not([data-gewerk=bau]) #floorCopy,
 .issKind{display:flex;gap:4px;margin:4px 0 8px}.issKind button{flex:1}.issKind button.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
 .issDone{width:100%;min-height:42px;font-size:14px;margin:6px 0}.issDone.on{background:#16a34a;border-color:#16a34a;color:#fff;font-weight:700}
 #panel textarea{width:100%;font:inherit;font-size:13px;padding:6px;border:1px solid var(--border);border-radius:4px;background:var(--bg);color:inherit;resize:vertical}
+body.phone header{flex-wrap:nowrap;gap:6px;padding:6px 8px;min-height:52px;height:52px;overflow:visible}
+body.phone header .grow{display:none}
+body.phone #saveState,body.phone header .themeSel,body.phone #pdfTop,body.phone #rToggle,body.phone #status,body.phone #viewbar,body.phone #dock #hint,body.phone #save:not(.primary){display:none!important}
+body.phone #homeBtn{font-size:0;width:38px;min-width:38px;padding:0}body.phone #homeBtn::before{content:"‹";font-size:24px;line-height:1}
+body.phone #projName{flex:1;min-width:0;width:auto!important;font-size:15px;font-weight:600}
+body.phone #offState{align-self:center;flex:none;font-size:0;width:14px;min-width:14px;height:14px!important;min-height:0!important;padding:0;border-radius:50%;margin:0}body.phone #offState.ok{background:#6cc02b;border-color:#6cc02b}
+body.phone #gewerk{flex:none}body.phone #gewerk button{font-size:0;padding:6px 9px;gap:0}body.phone #gewerk button svg{width:20px;height:20px}
+body.phone #srvSave{font-size:0;width:44px;min-width:44px;padding:0;position:relative;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310200a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 8.5a4 4 0 0 1-.5 9.5H7z'/%3E%3Cpath d='M12 16v-6M9.5 12.5 12 10l2.5 2.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:center;background-size:24px}
+body.phone #srvSave.dirty::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#f59e0b;border:2px solid var(--acc)}
+body.phone #fileMenu>summary{font-size:22px;padding:0 10px;line-height:1}
+body.phone #fileMenu>div{position:fixed;right:6px;left:auto;top:54px;max-height:calc(100vh - 70px);overflow:auto;width:min(320px,calc(100vw - 12px));z-index:50}
+body.phone #fileMenu>div button{min-height:44px;text-align:left}
+body.phone main{flex-direction:column}
+body.phone #wrap{flex:1;min-height:0}
+body.phone #leftcol{width:auto}body.phone #leftcol #toolbar{width:60px!important}body.phone #leftcol #toolbar button span,body.phone #leftcol .tbSep{display:none}body.phone #leftcol #toolbar button{height:46px}
+body.phone #leftcol #lib:not([hidden]),body.phone #leftcol #furnLib:not([hidden]){position:fixed;left:60px;right:0;top:52px;bottom:56px;width:auto!important;z-index:30}
+body.phone #right{position:fixed;left:0;right:0;bottom:0;width:auto!important;max-height:none;height:56px;overflow:hidden;z-index:25;border:0;border-top:1px solid var(--line);border-radius:14px 14px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.18);transition:height .2s}
+body.phone.sheetOpen #right{height:64vh;overflow-y:auto}
+body.phone #sheetHandle{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;width:100%;height:56px;border:0;border-radius:14px 14px 0 0;background:var(--panel);font-weight:700;font-size:15px;padding:0 16px;text-align:left}
+body.phone #sheetHandle i{width:36px;height:5px;border-radius:3px;background:var(--line);flex:none}
+body.phone #sheetHandle::after{content:"⌃";margin-left:auto;font-size:18px;transition:transform .2s}body.phone.sheetOpen #sheetHandle::after{transform:rotate(180deg)}
+body:not(.phone) #sheetHandle,body:not(.phone) #phFit{display:none}
+body.phone #wrap{padding-bottom:56px}
+body.phone #floors{top:8px;left:8px}body.phone #floors select{max-width:150px}body.phone #phFit{min-width:40px;font-size:18px}
+body.phone #toast{bottom:70px!important;top:auto!important;left:12px!important;right:12px!important;transform:none!important;max-width:none}
+body.phone #modal>div{width:calc(100vw - 20px)!important;max-width:none!important;max-height:calc(100vh - 40px);overflow:auto}
+body.phone.tablet #panel{font-size:15px}body.phone .stBtns.big button{min-height:48px;font-size:16px}
+/* Startseite */
+body.phone #start{z-index:40}body.phone #start .top{flex-wrap:wrap;gap:8px;padding:10px 12px}body.phone #start .top h1{font-size:17px}body.phone #start .top .grow{display:none}
+body.phone #start .top button{flex:1;min-height:44px}body.phone #start .top kbd,body.phone #start .themeSel{display:none}
+body.phone .stHead{display:none}body.phone .stRow{grid-template-columns:1fr;gap:2px;min-height:62px}body.phone .stRow span:nth-child(2),body.phone .stRow span:nth-child(3){font-size:12px;color:var(--mute)}
+body.phone #stSide{display:none}body.phone #stMain{padding:10px}
+body.phone #stBanner{flex-wrap:wrap}body.phone #stBanner button{flex:1}
+
 #stBanner{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:10px;border:1px solid var(--border);border-left:4px solid var(--acc);border-radius:4px;background:var(--accbg)}#stBanner[hidden]{display:none}#stBanner p{margin:0;flex:1}
 #offState{height:26px;padding:0 10px;font-size:12px;border-radius:13px;margin-left:6px;background:#2b323c;color:#e9ecf1;border:1px solid #3f4855}#offState.ok{color:#8fe04a}#offState.wait{background:#d97706;border-color:#d97706;color:#fff}#offState.off{background:#6b7280;border-color:#6b7280;color:#fff}
 .pinBig{background:#dc2626!important;border-color:#dc2626!important;color:#fff!important;font-weight:700}.pinBig.on{outline:3px solid #fca5a5}
@@ -4112,7 +4146,7 @@ function bauEnter(){if(window.__bau)return;draft=null;stroke=null;drag=null;type
 function bauLeave(next){window.__bau=false;try{$("#furnLib").hidden=true;document.body.classList.remove("furnAuf");$("#furnBtn")?.classList.remove("on")}catch(e){}draft=null;sel=null;tool="select";
  for(const id of BAU_HIDE){const c=$("#"+id);if(c)c.checked=bauKeep&&id in bauKeep?bauKeep[id]:true}
  if(next!==mode&&TRADE[next]){mode=next;try{localStorage.setItem(MODE_KEY,mode)}catch{}libCat=Object.keys(cats())[0];$("#libSearch").value=""}
- tradeUI();toolbar();all();try{toast(next==="san"?"Sanitär & Heizung: Grundriss liegt im Hintergrund":"Elektro: Grundriss liegt im Hintergrund")}catch(e){}}
+ tradeUI();toolbar();all();if(!window.__quietToast)try{toast(next==="san"?"Sanitär & Heizung: Grundriss liegt im Hintergrund":"Elektro: Grundriss liegt im Hintergrund")}catch(e){}}
 {const _sm=setMode;setMode=function(next){if(next==="bau")return bauEnter();if(window.__bau)return bauLeave(next);_sm(next)}}
 document.querySelectorAll("#gewerk button").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 {const _sp=switchProject;switchProject=function(n,p){_sp(n,p);if(!window.__bau)bauEnter()}}
@@ -4603,7 +4637,7 @@ $("#panel").addEventListener("click",e=>{const b=e.target.closest("[data-st]");i
  if(e.target.closest("#tbDesel")){sel=null;all()}});
 /* Tablet-Modus */
 window.__tablet=false;
-function setTablet(on){window.__tablet=on;document.body.classList.toggle("tablet",on);$("#tabletBtn").classList.toggle("on",on);if(on){if(window.__bau)setMode("el");draft=null;tool="select";try{showLib(false)}catch(e){}tab="props";if(view.z<.5){view.z=.6}}toolbar();all();setTimeout(()=>{try{fit()}catch(e){}},50)}
+function setTablet(on){window.__tablet=on;document.body.classList.toggle("tablet",on);$("#tabletBtn").classList.toggle("on",on);if(on){if(window.__bau){window.__quietToast=1;setMode("el");window.__quietToast=0}draft=null;tool="select";try{showLib(false)}catch(e){}tab="props";if(view.z<.5){view.z=.6}}toolbar();all();setTimeout(()=>{try{fit()}catch(e){}},50)}
 {const b=document.createElement("button");b.id="tabletBtn";b.title="Baustellen-Modus: große Bedienung, nur ansehen und abhaken";b.textContent="Baustelle";b.onclick=()=>setTablet(!window.__tablet);$("#b3d").before(b)}
 window.addEventListener("pointerdown",e=>{if(!window.__tablet||!e.target.closest||e.isPrimary===false)return;if(e.target.closest("#cv")){const g=e.target.closest("[data-kind][data-id]");
   if(g&&g.dataset.kind==="issues")return;if(g&&[...ST_KINDS,"labels"].includes(g.dataset.kind)){e.stopImmediatePropagation();e.preventDefault();sel={kind:g.dataset.kind,id:g.dataset.id};all();return}
@@ -4860,33 +4894,40 @@ if(OWN&&"serviceWorker" in navigator&&location.protocol==="https:"||OWN&&locatio
 const OD={tok:null,needLogin:false};
 const odLoginBase=()=>{const t=(()=>{try{return JSON.parse(localStorage.getItem("planer-od"))?.kind==="firma"?"organizations":"consumers"}catch{return"consumers"}})();try{return localStorage.getItem("planer-od-login")||`https://login.microsoftonline.com/${t}/oauth2/v2.0`}catch{return`https://login.microsoftonline.com/${t}/oauth2/v2.0`}};
 const odGraph=()=>{try{return localStorage.getItem("planer-od-graph")||"https://graph.microsoft.com/v1.0"}catch{return"https://graph.microsoft.com/v1.0"}};
-const odCfg=()=>{try{return JSON.parse(localStorage.getItem("planer-od"))}catch{return null}};
+/* auf der eigenen GitHub-Seite ist die App-ID schon eingetragen */
+const OD_DEFAULT=/\.github\.io$/.test(location.hostname)?{id:"75e05bd0-1998-4e46-bc04-04173fce60da",folder:"Planer",kind:"privat"}:null;
+const odCfg=()=>{try{return JSON.parse(localStorage.getItem("planer-od"))||OD_DEFAULT}catch{return OD_DEFAULT}};
 const odRedirect=()=>location.origin+location.pathname;
 const odB64=u=>btoa(String.fromCharCode(...u)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-const OD_SCOPE="offline_access Files.ReadWrite User.Read";
+const OD_SCOPE_=()=>odCfg()?.share?"offline_access Files.ReadWrite.All User.Read":"offline_access Files.ReadWrite User.Read";
 try{OD.tok=JSON.parse(localStorage.getItem("planer-od-tok"))}catch{}
 async function odLogin(){const c=odCfg();if(!c)return odDialog();try{persist();await offMirror()}catch{}
  const v=odB64(crypto.getRandomValues(new Uint8Array(48))),ch=odB64(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)))),st=odB64(crypto.getRandomValues(new Uint8Array(16)));
  sessionStorage.setItem("planer-od-pkce",JSON.stringify({v,st}));
- location.assign(odLoginBase()+"/authorize?"+new URLSearchParams({client_id:c.id,response_type:"code",redirect_uri:odRedirect(),response_mode:"query",scope:OD_SCOPE,code_challenge:ch,code_challenge_method:"S256",state:st,prompt:"select_account"}))}
-async function odTokenReq(form){const c=odCfg();const r=await fetch(odLoginBase()+"/token",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:c.id,scope:OD_SCOPE,...form})});let j={};try{j=await r.json()}catch{}
+ location.assign(odLoginBase()+"/authorize?"+new URLSearchParams({client_id:c.id,response_type:"code",redirect_uri:odRedirect(),response_mode:"query",scope:OD_SCOPE_(),code_challenge:ch,code_challenge_method:"S256",state:st,prompt:"select_account"}))}
+async function odTokenReq(form){const c=odCfg();const r=await fetch(odLoginBase()+"/token",{method:"POST",headers:{"content-type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:c.id,scope:OD_SCOPE_(),...form})});let j={};try{j=await r.json()}catch{}
  if(!r.ok){if(form.grant_type==="refresh_token"){OD.tok=null;try{localStorage.removeItem("planer-od-tok")}catch{}}throw Object.assign(new Error(j.error_description?String(j.error_description).split("\n")[0]:"Anmeldung fehlgeschlagen"),{login:true})}
  OD.tok={at:j.access_token,exp:Date.now()+((+j.expires_in||3600)-90)*1000,rt:j.refresh_token||OD.tok?.rt};OD.needLogin=false;try{localStorage.setItem("planer-od-tok",JSON.stringify(OD.tok))}catch{}}
 async function odAccess(){if(OD.tok?.at&&Date.now()<OD.tok.exp)return OD.tok.at;if(OD.tok?.rt){await odTokenReq({grant_type:"refresh_token",refresh_token:OD.tok.rt});return OD.tok.at}OD.needLogin=true;throw Object.assign(new Error("Bitte bei OneDrive anmelden"),{login:true})}
 async function odFetch(path,opt={},retry=true){const at=await odAccess();const r=await fetch(odGraph()+path,{...opt,headers:{...(opt.headers||{}),Authorization:"Bearer "+at},cache:"no-store"});
  if(r.status===401&&retry){if(OD.tok)OD.tok.exp=0;return odFetch(path,opt,false)}return r}
-const odEnc=s=>s.split("/").map(encodeURIComponent).join("/"),odDir=()=>(odCfg()?.folder||"Planer").replace(/^\/+|\/+$/g,""),odItem=f=>`/me/drive/root:/${odEnc(odDir()+"/"+f)}`;
+const odEnc=s=>s.split("/").map(encodeURIComponent).join("/"),odDir=()=>(odCfg()?.folder||"Planer").replace(/^\/+|\/+$/g,""),odShare=()=>{const s=odCfg()?.share;return s&&s.driveId?s:null},odItem=f=>{const sh=odShare();return sh?`/drives/${encodeURIComponent(sh.driveId)}/items/${encodeURIComponent(sh.id)}:/${odEnc(f)}`:`/me/drive/root:/${odEnc(odDir()+"/"+f)}`};
+/* geteilter Ordner: Freigabelink einmal in Laufwerk und Ordner auflösen */
+const odShareId=u=>"u!"+btoa(unescape(encodeURIComponent(u.trim()))).replace(/=+$/,"").replace(/\//g,"_").replace(/\+/g,"-");
+async function odEnsure(){const c=odCfg();if(!c||!c.share||c.share.driveId)return;const r=await odFetch(`/shares/${odShareId(c.share.url)}/driveItem?$select=id,name,folder,parentReference,remoteItem`,{headers:{Prefer:"redeemSharingLink"}});
+ if(!r.ok)throw new Error(r.status===403||r.status===401?"Kein Zugriff auf den geteilten Ordner. Ist der Link mit Bearbeiten-Recht freigegeben?":r.status===404?"Der Freigabelink wurde nicht gefunden.":"Geteilter Ordner nicht erreichbar (Fehler "+r.status+")");
+ const j=await r.json(),it=j.remoteItem||j;if(!it.folder&&!j.folder)throw new Error("Der Link zeigt nicht auf einen Ordner.");c.share={url:c.share.url,driveId:(it.parentReference||j.parentReference).driveId,id:it.id,name:it.name||j.name};localStorage.setItem("planer-od",JSON.stringify(c))}
 const odErr=r=>new Error({401:"OneDrive-Anmeldung abgelaufen",403:"keine Berechtigung für den Ordner",404:"Datei nicht gefunden",409:"Konflikt in OneDrive",413:"Plan zu groß",423:"Datei ist gerade gesperrt",429:"OneDrive bremst, bitte kurz warten",507:"OneDrive ist voll"}[r.status]||"OneDrive-Fehler "+r.status);
 /* Ersatz für die Server-Funktionen */
-async function odList(dir){if(dir)return[];let url=`/me/drive/root:/${odEnc(odDir())}:/children?$top=500&$select=name,file,size,lastModifiedDateTime,cTag,eTag`,out=[];
+async function odList(dir){if(dir)return[];await odEnsure();const sh=odShare();let url=(sh?`/drives/${encodeURIComponent(sh.driveId)}/items/${encodeURIComponent(sh.id)}/children`:`/me/drive/root:/${odEnc(odDir())}:/children`)+"?$top=500&$select=name,file,size,lastModifiedDateTime,cTag,eTag",out=[];
  while(url){const r=await odFetch(url);if(r.status===404)return[];if(!r.ok)throw odErr(r);const j=await r.json();for(const e of j.value||[])if(e.file&&/\.json$/i.test(e.name))out.push({name:e.name,type:"file",mtime:e.lastModifiedDateTime,size:e.size});
   url=j["@odata.nextLink"]?j["@odata.nextLink"].replace(odGraph(),""):null}
  return out.sort((a,b)=>new Date(b.mtime)-new Date(a.mtime))}
-async function odStamp(f){const r=await odFetch(odItem(f)+"?$select=cTag,eTag");if(r.status===404)return null;if(!r.ok)throw odErr(r);const j=await r.json();return j.cTag||j.eTag||"vorhanden"}
-async function odPut(f,text){if(f.startsWith("versionen/"))return; /* OneDrive führt selbst einen Versionsverlauf */
+async function odStamp(f){await odEnsure();const r=await odFetch(odItem(f)+"?$select=cTag,eTag");if(r.status===404)return null;if(!r.ok)throw odErr(r);const j=await r.json();return j.cTag||j.eTag||"vorhanden"}
+async function odPut(f,text){if(f.startsWith("versionen/"))return;await odEnsure(); /* OneDrive führt selbst einen Versionsverlauf */
  const r=await odFetch(odItem(f)+":/content",{method:"PUT",headers:{"content-type":"application/json"},body:text});if(!r.ok)throw odErr(r)}
-async function odGetJson(f){const r=await odFetch(odItem(f)+":/content");if(!r.ok)throw odErr(r);const json=await r.json();return{json,stamp:await odStamp(f)}}
-async function odReach(){if(!navigator.onLine)return false;try{const r=await odFetch("/me/drive?$select=id");if(r.ok){OD.lastErr="";return true}let m="";try{const j=await r.json();m=j.error&&(j.error.message||j.error.code)||""}catch{}OD.lastErr=`Fehler ${r.status}${m?": "+m:""}`;return false}catch(e){if(e.login)OD.needLogin=true;OD.lastErr=e.message||String(e);return false}}
+async function odGetJson(f){await odEnsure();const r=await odFetch(odItem(f)+":/content");if(!r.ok)throw odErr(r);const json=await r.json();return{json,stamp:await odStamp(f)}}
+async function odReach(){if(!navigator.onLine)return false;try{await odEnsure();const r=await odFetch("/me/drive?$select=id");if(r.ok){OD.lastErr="";return true}let m="";try{const j=await r.json();m=j.error&&(j.error.message||j.error.code)||""}catch{}OD.lastErr=`Fehler ${r.status}${m?": "+m:""}`;return false}catch(e){if(e.login)OD.needLogin=true;OD.lastErr=e.message||String(e);return false}}
 async function odLoad(path,isVersion){try{const g=await odGetJson(path),n=sanitize(g.json);P=n;fi=0;F=P.floors[0];sel=null;draft=null;srv.name=path.replace(/\.json$/,"");srv.stamp=g.stamp;P.name=srv.name;
   tidy();syncAllHeat();srv.saved=JSON.stringify(P);commit();srvRemember();srvMark();all();fit();toast("Plan aus OneDrive geladen.")}catch(e){toast("Laden fehlgeschlagen: "+(e.message||e))}}
 function odActivate(){window.__od=true;{const _o=srvOpen;srvOpen=async v=>{const r=await _o(v);const s_=$("#srvSwitch");if(s_)s_.hidden=true;return r}}srvList=odList;srvStampOf=odStamp;srvPut=odPut;srvGetJson=odGetJson;srvReachable=odReach;const _l=srvLoad;srvLoad=async(p,v)=>{await odLoad(p,v);if(srv.name&&srv.saved)await offPut({name:srv.name,text:srv.saved,base:srv.stamp,dirty:false,t:Date.now(),label:offStampNow()}).catch(()=>{});offBadge()}}
@@ -4900,14 +4941,16 @@ const odWord=s=>typeof s==="string"&&window.__od?s.replace(/Auf Server speichern
 function odDialog(){const c=odCfg()||{},on=!!(c.id&&OD.tok);
  const box=panelModal(`<b>OneDrive verbinden</b><p class="mute">Pläne werden direkt in deinem OneDrive gespeichert und abgeglichen, auch von unterwegs, ohne eigenen Server. Am PC speichert das Planer-Programm in denselben OneDrive-Ordner. Die Einrichtung steht in der Anleitung „OneDrive“.</p>
  <label class="f" style="display:block"><span>Anwendungs-ID (Client-ID) aus der App-Registrierung</span><input id="odId" value="${esc(c.id||"")}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" spellcheck="false"></label>
- <label class="f" style="display:block"><span>Ordner in OneDrive</span><input id="odDir" value="${esc(c.folder||"Planer")}"></label>
+ <label class="f" style="display:block"><span>Pläne liegen in</span><select id="odWhere"><option value="own" ${c.share?"":"selected"}>meinem OneDrive (Ordner unten)</option><option value="share" ${c.share?"selected":""}>einem Ordner, den mir jemand geteilt hat</option></select></label>
+ <label class="f odOwn" style="display:block"><span>Ordner in OneDrive</span><input id="odDir" value="${esc(c.folder||"Planer")}"></label>
+ <label class="f odSh" style="display:block"><span>Freigabelink des geteilten Ordners</span><input id="odLink" value="${esc(c.share?.url||"")}" placeholder="https://1drv.ms/f/…" spellcheck="false"></label>${c.share?.name?`<p class="mute odSh">Verbunden mit dem geteilten Ordner „${esc(c.share.name)}“.</p>`:""}
  <label class="f" style="display:block"><span>Microsoft-Konto</span><select id="odKind"><option value="privat" ${c.kind!=="firma"?"selected":""}>Privates Konto (OneDrive privat)</option><option value="firma" ${c.kind==="firma"?"selected":""}>Firmenkonto (Microsoft 365, OneDrive for Business)</option></select></label>
  <p class="mute">Umleitungs-URI für die App-Registrierung (Plattform „Single-Page-Anwendung“):<br><code>${esc(odRedirect())}</code></p>
  ${on?`<p class="ralSum good">Verbunden. Ordner: ${esc(c.folder||"Planer")}</p>`:""}
  <div class="row"><button id="odClose">Schließen</button>${c.id?`<button id="odOff">Trennen</button>`:""}<button id="odGo" class="primary">${on?"Neu anmelden":"Speichern und anmelden"}</button></div>`);
- const q=s=>box.querySelector(s);q("#odClose").onclick=closeModal;
+ const q=s=>box.querySelector(s);q("#odClose").onclick=closeModal;const vis=()=>{const sh=q("#odWhere").value==="share";box.querySelectorAll(".odOwn").forEach(e=>e.hidden=sh);box.querySelectorAll(".odSh").forEach(e=>e.hidden=!sh)};q("#odWhere").onchange=vis;vis();
  q("#odGo").onclick=()=>{const id=q("#odId").value.trim(),folder=q("#odDir").value.trim().replace(/[\\:*?"<>|]/g,"")||"Planer";if(!/^[0-9a-f-]{36}$/i.test(id))return toast("Die Anwendungs-ID hat das Format xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.");
-  const old=odCfg();const kind=q("#odKind").value;localStorage.setItem("planer-od",JSON.stringify({id,folder,kind}));if(old&&old.id!==id){OD.tok=null;localStorage.removeItem("planer-od-tok")}odLogin()};
+  const old=odCfg();const kind=q("#odKind").value,link=q("#odLink").value.trim(),shared=q("#odWhere").value==="share";if(shared&&!/^https:\/\//.test(link))return toast("Bitte den Freigabelink des Ordners einfügen (beginnt mit https://).");const old_=odCfg(),share=shared?(old_?.share?.url===link?old_.share:{url:link}):undefined;localStorage.setItem("planer-od",JSON.stringify({id,folder,kind,...(share?{share}:{})}));if(!!old_?.share!==shared){OD.tok=null;localStorage.removeItem("planer-od-tok")}if(old&&old.id!==id){OD.tok=null;localStorage.removeItem("planer-od-tok")}odLogin()};
  if(q("#odOff"))q("#odOff").onclick=()=>modal("OneDrive trennen","Die Verbindung zu OneDrive wird auf diesem Gerät entfernt. Pläne auf dem Gerät und in OneDrive bleiben erhalten.",[["Trennen",()=>{localStorage.removeItem("planer-od");localStorage.removeItem("planer-od-tok");OD.tok=null;location.reload()}]])}
 if(OWN&&!window.desktop){const b=document.createElement("button");b.id="odBtn";b.textContent="OneDrive verbinden …";b.onclick=()=>{$("#fileMenu").open=false;odDialog()};$("#srvOpen").after(b)}
 /* Rückkehr von der Microsoft-Anmeldung */
@@ -4966,6 +5009,33 @@ if(WEBSTART){
  {const _f=$("#fileJson").onchange;$("#fileJson").onchange=async e=>{await _f(e);hideStart()}}
  {const _i=srvInit;srvInit=async function(){await _i();if(srv.on||odCfg()||location.hostname!=="localhost")showStart()}}
 }
+
+/* ---------- Handy-Ansicht: kompakter Kopf, Plan im Vollbild, Details als Blatt von unten ---------- */
+const PHONE_W=760;let phoneOn=false;
+function phoneSetup(){const on=innerWidth<=PHONE_W&&!window.desktop;if(on===phoneOn)return;phoneOn=on;document.body.classList.toggle("phone",on);
+ const menu=$("#fileMenu>div");
+ if(on){
+  /* selten gebrauchte Knöpfe ins Menü */
+  for(const [id,label] of [["tabletBtn","Baustellen-Modus ein/aus"],["b3d","3D-Ansicht"],["undo","↶ Rückgängig"],["redo","↷ Wiederholen"]]){const b=$("#"+id);if(!b)continue;b.dataset.phLabel=b.textContent;b.textContent=label;menu.prepend(b)}
+  $("#fileMenu>summary").dataset.phLabel=$("#fileMenu>summary").textContent;$("#fileMenu>summary").textContent="⋮";
+  if(!$("#sheetHandle")){const h=document.createElement("button");h.id="sheetHandle";h.innerHTML=`<i></i><span>Details</span>`;h.onclick=()=>{document.body.classList.toggle("sheetOpen")};$("#right").prepend(h)}
+  if(!$("#phFit")){const f=document.createElement("button");f.id="phFit";f.textContent="⤢";f.title="Ganzen Plan zeigen";f.onclick=()=>fit();$("#floors").appendChild(f)}
+  $("#layers").open=false;}
+ else{
+  for(const id of ["tabletBtn","b3d","undo","redo"]){const b=$("#"+id);if(!b||!b.dataset.phLabel)continue;b.textContent=b.dataset.phLabel;delete b.dataset.phLabel}
+  const hdr=$("header"),ref=$("#fileMenu");for(const id of ["b3d","tabletBtn"])if($("#"+id))$("#pdfTop").before($("#"+id));$("#pdfTop").after($("#undo"));$("#undo").after($("#redo"));
+  const s=$("#fileMenu>summary");if(s.dataset.phLabel)s.textContent=s.dataset.phLabel;document.body.classList.remove("sheetOpen")}
+ setTimeout(()=>{try{fit()}catch(e){}},60)}
+addEventListener("resize",()=>{clearTimeout(window.__phT);window.__phT=setTimeout(phoneSetup,150)});
+/* Titel im Griff des Blatts, und bei Auswahl automatisch öffnen */
+function sheetTitle(){if(!phoneOn)return;const h=$("#sheetHandle span");if(!h)return;let t="Details";try{const o=sel&&find(sel);if(o){t=sel.kind==="issues"?(o.kind==="notiz"?"Notiz ":"Mangel ")+issNo(o):sel.kind==="labels"?o.name:sel.kind==="items"||sel.kind==="sitems"?plain(SYM[o.type]?.[0]||"Element"):stName?.(sel.kind,o)||"Auswahl"}else if(window.__tablet)t="Baustelle · "+(()=>{const p=stProgress([F]);return(p.n?Math.round(p.done/p.n*100):0)+" % fertig"})()}catch(e){}h.textContent=t}
+let sheetSel="";
+{const _p=panel;panel=function(){_p();if(!phoneOn)return;sheetTitle();const k=sel?sel.kind+":"+sel.id:"";if(k&&k!==sheetSel)document.body.classList.add("sheetOpen");sheetSel=k}}
+/* Speichern-Knopf zeigt den Zustand als Punkt */
+{const _m=srvMark;srvMark=function(){_m();const b=$("#srvSave");if(b)b.classList.toggle("dirty",/●|⏳/.test(b.textContent))}}
+/* Startseite: ein Tipp öffnet das Projekt */
+$("#stList").addEventListener("click",e=>{if(!phoneOn)return;const b=e.target.closest(".stRow");if(!b)return;e.stopImmediatePropagation();const r=startRows()[+b.dataset.i];if(r)openStart(r)},true);
+phoneSetup();
 
 
 tradeUI();tidy();syncAllHeat();last=JSON.stringify(P);toolbar();hist();all();if(bounds())fit();srvInit();deskInit();
