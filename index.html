@@ -4858,7 +4858,7 @@ if(OWN&&"serviceWorker" in navigator&&location.protocol==="https:"||OWN&&locatio
 
 /* ---------- OneDrive als Ablage (Microsoft Graph, Anmeldung mit PKCE, ohne eigenen Server) ---------- */
 const OD={tok:null,needLogin:false};
-const odLoginBase=()=>{try{return localStorage.getItem("planer-od-login")||"https://login.microsoftonline.com/common/oauth2/v2.0"}catch{return"https://login.microsoftonline.com/common/oauth2/v2.0"}};
+const odLoginBase=()=>{const t=(()=>{try{return JSON.parse(localStorage.getItem("planer-od"))?.kind==="firma"?"organizations":"consumers"}catch{return"consumers"}})();try{return localStorage.getItem("planer-od-login")||`https://login.microsoftonline.com/${t}/oauth2/v2.0`}catch{return`https://login.microsoftonline.com/${t}/oauth2/v2.0`}};
 const odGraph=()=>{try{return localStorage.getItem("planer-od-graph")||"https://graph.microsoft.com/v1.0"}catch{return"https://graph.microsoft.com/v1.0"}};
 const odCfg=()=>{try{return JSON.parse(localStorage.getItem("planer-od"))}catch{return null}};
 const odRedirect=()=>location.origin+location.pathname;
@@ -4901,18 +4901,19 @@ function odDialog(){const c=odCfg()||{},on=!!(c.id&&OD.tok);
  const box=panelModal(`<b>OneDrive verbinden</b><p class="mute">Pläne werden direkt in deinem OneDrive gespeichert und abgeglichen, auch von unterwegs, ohne eigenen Server. Am PC speichert das Planer-Programm in denselben OneDrive-Ordner. Die Einrichtung steht in der Anleitung „OneDrive“.</p>
  <label class="f" style="display:block"><span>Anwendungs-ID (Client-ID) aus der App-Registrierung</span><input id="odId" value="${esc(c.id||"")}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" spellcheck="false"></label>
  <label class="f" style="display:block"><span>Ordner in OneDrive</span><input id="odDir" value="${esc(c.folder||"Planer")}"></label>
+ <label class="f" style="display:block"><span>Microsoft-Konto</span><select id="odKind"><option value="privat" ${c.kind!=="firma"?"selected":""}>Privates Konto (OneDrive privat)</option><option value="firma" ${c.kind==="firma"?"selected":""}>Firmenkonto (Microsoft 365, OneDrive for Business)</option></select></label>
  <p class="mute">Umleitungs-URI für die App-Registrierung (Plattform „Single-Page-Anwendung“):<br><code>${esc(odRedirect())}</code></p>
  ${on?`<p class="ralSum good">Verbunden. Ordner: ${esc(c.folder||"Planer")}</p>`:""}
  <div class="row"><button id="odClose">Schließen</button>${c.id?`<button id="odOff">Trennen</button>`:""}<button id="odGo" class="primary">${on?"Neu anmelden":"Speichern und anmelden"}</button></div>`);
  const q=s=>box.querySelector(s);q("#odClose").onclick=closeModal;
  q("#odGo").onclick=()=>{const id=q("#odId").value.trim(),folder=q("#odDir").value.trim().replace(/[\\:*?"<>|]/g,"")||"Planer";if(!/^[0-9a-f-]{36}$/i.test(id))return toast("Die Anwendungs-ID hat das Format xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.");
-  const old=odCfg();localStorage.setItem("planer-od",JSON.stringify({id,folder}));if(old&&old.id!==id){OD.tok=null;localStorage.removeItem("planer-od-tok")}odLogin()};
+  const old=odCfg();const kind=q("#odKind").value;localStorage.setItem("planer-od",JSON.stringify({id,folder,kind}));if(old&&old.id!==id){OD.tok=null;localStorage.removeItem("planer-od-tok")}odLogin()};
  if(q("#odOff"))q("#odOff").onclick=()=>modal("OneDrive trennen","Die Verbindung zu OneDrive wird auf diesem Gerät entfernt. Pläne auf dem Gerät und in OneDrive bleiben erhalten.",[["Trennen",()=>{localStorage.removeItem("planer-od");localStorage.removeItem("planer-od-tok");OD.tok=null;location.reload()}]])}
 if(OWN&&!window.desktop){const b=document.createElement("button");b.id="odBtn";b.textContent="OneDrive verbinden …";b.onclick=()=>{$("#fileMenu").open=false;odDialog()};$("#srvOpen").after(b)}
 /* Rückkehr von der Microsoft-Anmeldung */
 const odReturn=(async()=>{const u=new URL(location.href),code=u.searchParams.get("code"),st=u.searchParams.get("state"),err=u.searchParams.get("error");if(!code&&!err)return;
  let pk=null;try{pk=JSON.parse(sessionStorage.getItem("planer-od-pkce"))}catch{}sessionStorage.removeItem("planer-od-pkce");history.replaceState(null,"",odRedirect());
- if(err)return setTimeout(()=>modal("OneDrive-Anmeldung",`Microsoft meldet: ${u.searchParams.get("error_description")||err}`,[]),500);
+ if(err)return setTimeout(()=>modal("OneDrive-Anmeldung",`Microsoft meldet: ${u.searchParams.get("error_description")||err}. Prüfe unter „Datei“ → „OneDrive verbinden“, ob die richtige Kontoart gewählt ist, und versuche es noch einmal.`,[["Nochmal anmelden",()=>odLogin()]]),500);
  if(!pk||pk.st!==st)return;try{await odTokenReq({grant_type:"authorization_code",code,redirect_uri:odRedirect(),code_verifier:pk.v});setTimeout(()=>{toast("Mit OneDrive verbunden.");offSync()},800)}catch(e){setTimeout(()=>modal("OneDrive-Anmeldung","Anmeldung fehlgeschlagen: "+e.message,[]),500)}})();
 if(odCfg()&&OWN&&!window.desktop){odActivate();
  const _i=srvInit;srvInit=async function(){await odReturn;srv.on=true;$("#srvSave").hidden=$("#srvOpen").hidden=false;$("#load").before($("#save"));$("#save").classList.remove("primary");$("#save").textContent="Datei herunterladen";$("#load").textContent="Datei öffnen";
