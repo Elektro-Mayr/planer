@@ -207,6 +207,7 @@ body:not([data-gewerk=bau]) #floorCopy,
 .issKind{display:flex;gap:4px;margin:4px 0 8px}.issKind button{flex:1}.issKind button.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
 .issDone{width:100%;min-height:42px;font-size:14px;margin:6px 0}.issDone.on{background:#16a34a;border-color:#16a34a;color:#fff;font-weight:700}
 #panel textarea{width:100%;font:inherit;font-size:13px;padding:6px;border:1px solid var(--border);border-radius:4px;background:var(--bg);color:inherit;resize:vertical}
+#stBanner{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:10px;border:1px solid var(--border);border-left:4px solid var(--acc);border-radius:4px;background:var(--accbg)}#stBanner[hidden]{display:none}#stBanner p{margin:0;flex:1}
 #offState{height:26px;padding:0 10px;font-size:12px;border-radius:13px;margin-left:6px;background:#2b323c;color:#e9ecf1;border:1px solid #3f4855}#offState.ok{color:#8fe04a}#offState.wait{background:#d97706;border-color:#d97706;color:#fff}#offState.off{background:#6b7280;border-color:#6b7280;color:#fff}
 .pinBig{background:#dc2626!important;border-color:#dc2626!important;color:#fff!important;font-weight:700}.pinBig.on{outline:3px solid #fca5a5}
 body.tablet .phGrid{grid-template-columns:repeat(2,1fr)}body.tablet .issDone{min-height:56px;font-size:17px}
@@ -4918,6 +4919,50 @@ if(odCfg()&&OWN&&!window.desktop){odActivate();
   try{const m=JSON.parse(localStorage.getItem(KEY+"-server"));if(m){srv.name=m.name;srv.stamp=m.stamp;if(m.clean)srv.saved=JSON.stringify(P)}}catch{}
   try{const r=srv.name&&await offGet(srv.name);if(r&&r.text!==JSON.stringify(P)){const n=sanitize(JSON.parse(r.text));P=n;fi=0;F=P.floors[0];srv.saved=r.dirty?null:r.text;last=JSON.stringify(P);if(r.dirty)OFF.local=r.text;all()}}catch{}
   if(!(await odReach()))srv.offline=true;$("#srvOpen").textContent="Aus OneDrive öffnen";srvMark();offBadge();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});setTimeout(offSync,2500)}}
+
+/* ---------- Startseite auch in der Web-/Tablet-Version (Server oder OneDrive) ---------- */
+const WEBSTART=OWN&&!window.desktop;
+const webWhere=()=>window.__od?"OneDrive":"Server";
+const webDirty=()=>JSON.stringify(P)!==srv.saved&&P.floors.some(f=>f.walls.length||f.labels.length||planned(f));
+function webGuard(fn){if(!webDirty())return fn();
+ modal("Ungespeicherte Änderungen",`„${P.name}“ hat Änderungen, die noch nicht gespeichert sind. Was soll damit passieren?`,[["Verwerfen",fn],["Erst speichern",async()=>{if(srv.on){await srvSave();fn()}else{toast("Bitte zuerst über „Datei“ herunterladen.")}}]])}
+if(WEBSTART){
+ showStart=async function(){showLib(false);$("#fileMenu").open=false;draft=null;typed="";$("#start").hidden=false;$("#stFilter").value="";start.key=null;start.list=[];
+  $("#stAi").hidden=!!window.__od||!srv.on;$("#stFile").childNodes[0].textContent="Datei öffnen";
+  renderStartList(true);const token=++start.token,list=new Map;
+  let local=[];try{local=await offAll()}catch{}
+  for(const r of local)list.set(r.name,{name:r.name,local:r,mtime:r.t});
+  let online=false;if(srv.on){try{if(await srvReachable()){online=true;for(const e of await srvList()){const n=e.name.replace(/\.json$/,""),o=list.get(n)||{name:n};o.remote=e;o.mtime=Math.max(o.mtime||0,new Date(e.mtime).getTime()||0);list.set(n,o)}}}catch(e){}}
+  if(token!==start.token)return;start.online=online;start.list=[...list.values()].sort((a,b)=>(b.mtime||0)-(a.mtime||0));renderStartList();webBanner()};
+ startRows=function(){const dirty=webDirty(),rows=start.list.filter(e=>!(dirty&&e.name===srv.name)).map(e=>({key:e.name,title:e.name,
+   folder:e.local?.dirty?"● wartet auf Abgleich":e.remote&&e.local?`${webWhere()} · auf dem Gerät`:e.remote?webWhere():"nur auf dem Gerät",when:e.mtime?new Date(e.mtime).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"short"}):"",entry:e}));
+  if(dirty||!srv.on)rows.unshift({key:"*",title:P.name,folder:srv.on?"Änderungen noch nicht gespeichert":"auf diesem Gerät (Browser)",when:"zuletzt bearbeitet",current:true});
+  const q=$("#stFilter").value.trim().toLowerCase();return q?rows.filter(r=>(r.title+" "+r.folder).toLowerCase().includes(q)):rows};
+ const webOpen=async row=>{const e=row.entry;if(e.local&&(e.local.dirty||!start.online||!e.remote)){offOpen(e.local);hideStart();fit();return}
+  await srvLoad(e.remote.name,false);hideStart();fit()};
+ openStart=function(row){if(!row)return;if(row.current){hideStart();fit();return}if(row.key===srv.name&&!webDirty()){hideStart();fit();return}webGuard(()=>webOpen(row))};
+ const readPlan=async row=>{const e=row.entry;if(e.local&&(e.local.dirty||!start.online||!e.remote))return JSON.parse(e.local.text);return(await srvGetJson(e.remote.name)).json};
+ renderSide=async function(row){const side=$("#stSide"),token=++start.token;
+  if(!row){side.innerHTML=`<p class="mute">${srv.on?"Hier erscheint die Vorschau des ausgewählten Projekts.":"Noch keine Ablage verbunden."}</p>`;return}
+  const draw_=(body,usable)=>{side.innerHTML=`<h2>${esc(row.title)}</h2>${body}<button class="primary" id="stOpen" ${usable?"":"disabled"}>${row.current?"Weiterarbeiten":"Projekt öffnen"}</button>`+(row.current?"":`<button id="stCopy" ${usable?"":"disabled"}>Kopie als neues Projekt</button>`);
+   $("#stOpen").onclick=()=>openStart(row);if(row.current)return;
+   $("#stCopy").onclick=()=>webGuard(async()=>{let p;try{p=sanitize(await readPlan(row))}catch(e){return toast("Kopieren fehlgeschlagen.")}p.name=row.title+" – Kopie";srvForget();switchProject(p,null);toast("Kopie angelegt. Mit „Speichern“ kommt sie als neues Projekt dazu.")})};
+  if(row.current)return draw_(previewHTML(P),true);
+  draw_('<p class="mute">Vorschau wird geladen …</p>',false);let plan;
+  try{plan=sanitize(await readPlan(row))}catch(e){if(token!==start.token)return;return draw_(`<p class="mute">Vorschau nicht möglich: ${esc(e.message||"keine Verbindung")}</p>`,!!row.entry.local||start.online)}
+  if(token!==start.token)return;draw_(previewHTML(plan)+`<p class="mute">${esc(row.folder)}</p>`,true)};
+ function webBanner(){let b=$("#stBanner");if(!b){b=document.createElement("div");b.id="stBanner";$("#stMain").prepend(b)}
+  if(!srv.on){b.innerHTML=`<p><b>Noch keine Ablage verbunden.</b> Verbinde OneDrive, damit deine Pläne mit dem PC abgeglichen werden.</p><button class="primary" id="stOd">OneDrive verbinden …</button>`;b.querySelector("#stOd").onclick=()=>odDialog();b.hidden=false}
+  else if(!start.online){b.innerHTML=`<p><b>Offline.</b> Du siehst die Pläne, die auf diesem Gerät liegen. Änderungen werden abgeglichen, sobald wieder Verbindung da ist.</p>`;b.hidden=false}
+  else b.hidden=true}
+ $("#stFile").onclick=()=>{webGuard(()=>$("#fileJson").click())};
+ $("#stNew").onclick=()=>webGuard(()=>{const n=newProject();n.name="Neues Projekt";srvForget();switchProject(sanitize(n),null);try{if(window.__bau===false)setMode("bau")}catch{}
+  ask?.("Neues Projekt","Wie soll das Projekt heißen?",n.name,v=>{v=String(v||"").trim();if(v){P.name=v;$("#projName").value=v;commit();all()}})});
+ $("#stAi").onclick=()=>webGuard(()=>{const n=newProject();n.name="Neues Projekt";srvForget();switchProject(sanitize(n),null);$("#aiBtn").click()});
+ $("#homeBtn").hidden=false;$("#homeBtn").onclick=()=>showStart();
+ {const _f=$("#fileJson").onchange;$("#fileJson").onchange=async e=>{await _f(e);hideStart()}}
+ {const _i=srvInit;srvInit=async function(){await _i();if(srv.on||odCfg()||location.hostname!=="localhost")showStart()}}
+}
 
 
 tradeUI();tidy();syncAllHeat();last=JSON.stringify(P);toolbar();hist();all();if(bounds())fit();srvInit();deskInit();
