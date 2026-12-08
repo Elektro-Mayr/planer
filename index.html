@@ -4886,7 +4886,7 @@ async function odStamp(f){const r=await odFetch(odItem(f)+"?$select=cTag,eTag");
 async function odPut(f,text){if(f.startsWith("versionen/"))return; /* OneDrive führt selbst einen Versionsverlauf */
  const r=await odFetch(odItem(f)+":/content",{method:"PUT",headers:{"content-type":"application/json"},body:text});if(!r.ok)throw odErr(r)}
 async function odGetJson(f){const r=await odFetch(odItem(f)+":/content");if(!r.ok)throw odErr(r);const json=await r.json();return{json,stamp:await odStamp(f)}}
-async function odReach(){if(!navigator.onLine)return false;try{const r=await odFetch("/me/drive?$select=id");return r.ok}catch(e){if(e.login)OD.needLogin=true;return false}}
+async function odReach(){if(!navigator.onLine)return false;try{const r=await odFetch("/me/drive?$select=id");if(r.ok){OD.lastErr="";return true}let m="";try{const j=await r.json();m=j.error&&(j.error.message||j.error.code)||""}catch{}OD.lastErr=`Fehler ${r.status}${m?": "+m:""}`;return false}catch(e){if(e.login)OD.needLogin=true;OD.lastErr=e.message||String(e);return false}}
 async function odLoad(path,isVersion){try{const g=await odGetJson(path),n=sanitize(g.json);P=n;fi=0;F=P.floors[0];sel=null;draft=null;srv.name=path.replace(/\.json$/,"");srv.stamp=g.stamp;P.name=srv.name;
   tidy();syncAllHeat();srv.saved=JSON.stringify(P);commit();srvRemember();srvMark();all();fit();toast("Plan aus OneDrive geladen.")}catch(e){toast("Laden fehlgeschlagen: "+(e.message||e))}}
 function odActivate(){window.__od=true;{const _o=srvOpen;srvOpen=async v=>{const r=await _o(v);const s_=$("#srvSwitch");if(s_)s_.hidden=true;return r}}srvList=odList;srvStampOf=odStamp;srvPut=odPut;srvGetJson=odGetJson;srvReachable=odReach;const _l=srvLoad;srvLoad=async(p,v)=>{await odLoad(p,v);if(srv.name&&srv.saved)await offPut({name:srv.name,text:srv.saved,base:srv.stamp,dirty:false,t:Date.now(),label:offStampNow()}).catch(()=>{});offBadge()}}
@@ -4954,6 +4954,8 @@ if(WEBSTART){
   if(token!==start.token)return;draw_(previewHTML(plan)+`<p class="mute">${esc(row.folder)}</p>`,true)};
  function webBanner(){let b=$("#stBanner");if(!b){b=document.createElement("div");b.id="stBanner";$("#stMain").prepend(b)}
   if(!srv.on){b.innerHTML=`<p><b>Noch keine Ablage verbunden.</b> Verbinde OneDrive, damit deine Pläne mit dem PC abgeglichen werden.</p><button class="primary" id="stOd">OneDrive verbinden …</button>`;b.querySelector("#stOd").onclick=()=>odDialog();b.hidden=false}
+  else if(window.__od&&navigator.onLine&&(OD.needLogin||!OD.tok)){b.innerHTML=`<p><b>Nicht bei OneDrive angemeldet.</b> Melde dich an, damit deine Pläne erscheinen.</p><button class="primary" id="stLogin">Bei OneDrive anmelden</button><button id="stOdSet">Einstellungen</button>`;b.querySelector("#stLogin").onclick=()=>odLogin();b.querySelector("#stOdSet").onclick=()=>odDialog();b.hidden=false}
+  else if(!start.online&&window.__od&&navigator.onLine){b.innerHTML=`<p><b>OneDrive antwortet nicht.</b> ${esc(OD.lastErr||"")}</p><button id="stRetry">Nochmal versuchen</button><button id="stOdSet">Einstellungen</button>`;b.querySelector("#stRetry").onclick=()=>showStart();b.querySelector("#stOdSet").onclick=()=>odDialog();b.hidden=false}
   else if(!start.online){b.innerHTML=`<p><b>Offline.</b> Du siehst die Pläne, die auf diesem Gerät liegen. Änderungen werden abgeglichen, sobald wieder Verbindung da ist.</p>`;b.hidden=false}
   else b.hidden=true}
  $("#stFile").onclick=()=>{webGuard(()=>$("#fileJson").click())};
