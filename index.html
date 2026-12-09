@@ -5256,6 +5256,50 @@ window.awBendText=awBendText;
 window.awTable=(floors,t)=>{const r=fitTotals(floors);if(r.rows.length)t.push({title:"Formteile (aus dem gezeichneten Verlauf)",cols:[["Medium",20],["Formteil",32],["Dimension",18],["Anzahl",10],["Hinweis",20]],rows:r.rows.map(x=>[MEDIA[x.medium][0],x.name,x.size,x.n,x.note])})};
 window.awCsv=lines=>{for(const x of fitTotals(P.floors).rows)lines.push(["alle",MEDIA[x.medium][0]+": "+x.name+" "+x.size,x.n+" Stück","","","",x.note,"","",""])};
 
+/* ---------- Wandmaße: Außenbemaßung ringsum außerhalb des Gebäudes, lichte Maße innen ---------- */
+wallDims=function(){
+ const fs=faces(),split=$("#showOpen").checked,chains=[],col="#4b5563",ext=[];let ex="";
+ for(const w of F.walls){const l=Math.hypot(w.x2-w.x1,w.y2-w.y1);if(l<30)continue;
+  const sd=wallSide(w,fs),k=sd.exterior?-1:1,a=frame(w,sd.nx*k,sd.ny*k),detail=inView("bau"),
+   ops=F.openings.filter(o=>o.wall===w.id).map(o=>({o,u:a.U(w.x1+(w.x2-w.x1)*o.t,w.y1+(w.y2-w.y1)*o.t)})).sort((p,q)=>p.u-q.u),
+   P2=(u,d)=>({x:w.x1+a.ux*u+sd.nx*d,y:w.y1+a.uy*u+sd.ny*d});
+  if(sd.exterior){ext.push({w,sd});/* innen: lichte Raummaße */
+   for(const [lo,hi] of spans(a)){if(hi-lo<12)continue;const d=-(w.thick/2+22);chains.push({a:P2(lo,d),b:P2(hi,d),at:[0,hi-lo],text:[null],col})}continue}
+  const off=w.thick/2+22;
+  for(const [lo,hi] of spans(a)){if(hi-lo<12)continue;const at=[0],text=[];let pos=lo;
+   if(split)for(const {o,u} of ops){if(u<lo-5||u>hi+5)continue;const s0=Math.max(pos,u-o.w/2),s1=Math.min(hi,u+o.w/2);
+    if(s0-pos>.5){at.push(s0-lo);text.push(null)}at.push(s1-lo);text.push([detail?cmTxt(o.w)+"/"+cmTxt(o.oh):cmTxt(o.w),detail&&o.type==="window"?"BRH "+cmTxt(o.sill):"",true]);pos=s1}
+   if(hi-pos>.5){at.push(hi-lo);text.push(null)}
+   chains.push({a:P2(lo,off),b:P2(hi,off),at,text,col})}}
+ if(ext.length){
+  /* Außenkante jeder Außenwand und die Öffnungskanten darauf */
+  const outer=ext.map(({w,sd})=>{const poly=wallPoly(w),side=[[poly[0],poly[1]],[poly[3],poly[2]]].sort((m,n)=>((n[0].x-w.x1)*sd.nx+(n[0].y-w.y1)*sd.ny)-((m[0].x-w.x1)*sd.nx+(m[0].y-w.y1)*sd.ny))[0];
+   const L=Math.hypot(w.x2-w.x1,w.y2-w.y1)||1,ux=(w.x2-w.x1)/L,uy=(w.y2-w.y1)/L,h=w.thick/2,ax=(t)=>({x:w.x1+(w.x2-w.x1)*t+sd.nx*h,y:w.y1+(w.y2-w.y1)*t+sd.ny*h});
+   const edges=split?F.openings.filter(o=>o.wall===w.id).flatMap(o=>{const c=ax(o.t);return[-1,1].map(s=>({x:c.x+ux*o.w/2*s,y:c.y+uy*o.w/2*s}))}):[];
+   return{w,sd,ends:side,edges}});
+  const pts=outer.flatMap(o=>o.ends),bb={x0:Math.min(...pts.map(p=>p.x)),x1:Math.max(...pts.map(p=>p.x)),y0:Math.min(...pts.map(p=>p.y)),y1:Math.max(...pts.map(p=>p.y))};
+  const buried=(p,own)=>F.walls.some(w=>{if(w===own)return false;const r=proj(p,w);return r.t>.001&&r.t<.999&&r.d<w.thick/2-1});
+  const SIDES=[{D:{x:0,y:-1},A:{x:1,y:0}},{D:{x:0,y:1},A:{x:1,y:0}},{D:{x:-1,y:0},A:{x:0,y:1}},{D:{x:1,y:0},A:{x:0,y:1}}];
+  const dot=(p,q)=>p.x*q.x+p.y*q.y,line=(p,q)=>`M${p.x} ${p.y}L${q.x} ${q.y}`;
+  const R1=45,R2=80;
+  for(const S of SIDES){const edge=Math.max(...pts.map(p=>dot(p,S.D))),lv1=edge+R1,lv2=edge+R2,src=[];
+   for(const o of outer){const f=dot({x:o.sd.nx,y:o.sd.ny},S.D);if(f<.3)continue;for(const p of o.ends)if(!buried(p,o.w))src.push(p);if(f>.75)src.push(...o.edges)}
+   if(src.length<2)continue;
+   const vs=[];for(const p of src.map(p=>({p,v:dot(p,S.A),lev:dot(p,S.D)})).sort((a,b)=>a.v-b.v)){const l=vs[vs.length-1];if(l&&Math.abs(l.v-p.v)<.6){if(p.lev>l.lev)Object.assign(l,p)}else vs.push({...p})}
+   if(vs.length<2)continue;const W=(v,lv)=>({x:S.A.x*v+S.D.x*lv,y:S.A.y*v+S.D.y*lv});
+   const v0=vs[0].v,v1=vs[vs.length-1].v;
+   for(const q of vs)ex+=line({x:q.p.x+S.D.x*6,y:q.p.y+S.D.y*6},W(q.v,(vs.length>2&&(q===vs[0]||q===vs[vs.length-1])?lv2:lv1)+5));
+   if(vs.length>2){chains.push({a:W(v0,lv1),b:W(v1,lv1),at:vs.map(q=>q.v-v0),text:vs.slice(1).map(()=>null),col,outside:true});chains.push({a:W(v0,lv2),b:W(v1,lv2),at:[0,v1-v0],text:[null],col,outside:true})}
+   else chains.push({a:W(v0,lv1),b:W(v1,lv1),at:[0,v1-v0],text:[null],col,outside:true})}
+  /* schräge Außenwände: Längenmaß parallel zur Wand */
+  for(const o of outer){const n={x:o.sd.nx,y:o.sd.ny};if(SIDES.some(S=>dot(n,S.D)>.75))continue;
+   const [p,q]=o.ends,L=dist(p,q);if(L<12)continue;const u={x:(q.x-p.x)/L,y:(q.y-p.y)/L},d=30,P=(t)=>({x:p.x+u.x*t+n.x*d,y:p.y+u.y*t+n.y*d});
+   const at=[0,...o.edges.map(e=>dot({x:e.x-p.x,y:e.y-p.y},u)).filter(t=>t>.5&&t<L-.5).sort((a,b)=>a-b),L];
+   ex+=line({x:p.x+n.x*6,y:p.y+n.y*6},{x:p.x+n.x*(d+5),y:p.y+n.y*(d+5)})+line({x:q.x+n.x*6,y:q.y+n.y*6},{x:q.x+n.x*(d+5),y:q.y+n.y*(d+5)});
+   chains.push({a:P(0),b:P(L),at,text:at.slice(1).map(()=>null),col,outside:true})}}
+ return(ex?`<path d="${ex}" stroke="#9aa1ac" stroke-width=".7" fill="none" pointer-events="none"/>`:"")+drawChains(chains,[],[]);
+};
+
 
 tradeUI();tidy();syncAllHeat();last=JSON.stringify(P);toolbar();hist();all();if(bounds())fit();srvInit();deskInit();
 </script>
