@@ -249,6 +249,7 @@ body.phone #stBanner{flex-wrap:wrap}body.phone #stBanner button{flex:1}
 body.pjMode #start .stHead{display:none}
 .pjRow.on,.pjPlan.on{background:color-mix(in srgb,var(--acc) 14%,var(--bg));border-color:var(--acc);outline:1px solid var(--acc);color:var(--ink);font-weight:inherit}
 #pjSave:disabled{color:var(--mute)}
+.wcBox{margin-top:12px;padding:8px 10px;border-radius:4px;font-size:13px;display:flex;align-items:center;gap:8px;justify-content:space-between}.wcBox.ok{background:#ecfdf5;color:#065f46}.wcBox.bad{background:#fff7ed;color:#9a3412;font-weight:600}.wcBox button{flex:none}
 .awWarn p{margin:3px 0;color:#b45309;font-size:12.5px}.pjCur{padding-left:14px;font-weight:600}
 .pjRow span,.pjPlan span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pjSt{font-style:normal;font-size:11px;padding:1px 7px;border-radius:9px;margin-left:6px;background:#e5e7eb;color:#374151}.pjSt.s1{background:#fef3c7;color:#92400e}.pjSt.s2{background:#dbeafe;color:#1e40af}.pjSt.s3{background:#dcfce7;color:#166534}
@@ -5299,6 +5300,67 @@ wallDims=function(){
    chains.push({a:P(0),b:P(L),at,text:at.slice(1).map(()=>null),col,outside:true})}}
  return(ex?`<path d="${ex}" stroke="#9aa1ac" stroke-width=".7" fill="none" pointer-events="none"/>`:"")+drawChains(chains,[],[]);
 };
+
+/* ---------- Wände prüfen: schiefe Wände, offene Ecken, Überstände; bereinigen ---------- */
+const wcEnd=(w,k)=>({x:w["x"+k],y:w["y"+k]});
+const wcDeg=w=>((Math.atan2(w.y2-w.y1,w.x2-w.x1)*180/Math.PI)%180+180)%180;
+function wcSkew(w){const d=wcDeg(w);let best=0,bd=99;for(const t of [0,45,90,135,180]){const x=Math.abs(d-t);if(x<bd){bd=x;best=t%180}}return{dev:bd,target:best}}
+function wcCross(w,o){/* Schnittpunkt der Wandachsen (unbegrenzt), Parameter t auf w und s auf o */
+ const ax=w.x2-w.x1,ay=w.y2-w.y1,bx=o.x2-o.x1,by=o.y2-o.y1,cr=ax*by-ay*bx;if(Math.abs(cr)<1e-9)return null;
+ const t=((o.x1-w.x1)*by-(o.y1-w.y1)*bx)/cr,s=((o.x1-w.x1)*ay-(o.y1-w.y1)*ax)/cr;return{t,s,x:w.x1+ax*t,y:w.y1+ay*t}}
+const wcSin=(w,o)=>{const a=Math.atan2(w.y2-w.y1,w.x2-w.x1),b=Math.atan2(o.y2-o.y1,o.x2-o.x1);return Math.abs(Math.sin(a-b))};
+function wcAnalyse(walls=F.walls){const out=[];
+ for(const w of walls){const L=Math.hypot(w.x2-w.x1,w.y2-w.y1);if(L<2)continue;const s=wcSkew(w);
+  if(s.dev>.01&&s.dev<3)out.push({type:"skew",w,dev:s.dev,target:s.target,off:L*Math.sin(s.dev*Math.PI/180),at:{x:(w.x1+w.x2)/2,y:(w.y1+w.y2)/2}})}
+ for(const w of walls){const L=Math.hypot(w.x2-w.x1,w.y2-w.y1);if(L<2)continue;
+  for(const k of [1,2]){const e=wcEnd(w,k);
+   const joined=walls.some(o=>o!==w&&([1,2].some(j=>dist(e,wcEnd(o,j))<.5)||(()=>{const r=proj(e,o);return r.d<.5&&r.t>.001&&r.t<.999})()));
+   if(joined)continue;let fix=null;
+   /* Ende knapp neben einem anderen Wandende */
+   for(const o of walls){if(o===w)continue;for(const j of [1,2]){const q=wcEnd(o,j),d=dist(e,q);if(d<Math.max(25,o.thick)&&(!fix||d<fix.d)){let to=q;if(wcSin(w,o)>.34){const X=wcCross(w,o);if(X&&dist(X,e)<Math.max(30,o.thick+w.thick))to={x:X.x,y:X.y}}fix={type:"gap",w,k,to,d,at:e}}}}
+   /* Ende trifft eine andere Wand nicht genau (zu kurz oder steht über) */
+   if(!fix)for(const o of walls){if(o===w||wcSin(w,o)<.34)continue;const X=wcCross(w,o);if(!X)continue;
+    const d=dist(e,X),tol=o.thick/2+(w.thick/2)+15;if(d>tol||X.s<-.02||X.s>1.02)continue;
+    const tEnd=k===1?0:1,away=k===1?X.t<0:X.t>1;if(!away&&Math.abs(X.t-tEnd)*L>tol)continue;
+    if(!fix||d<fix.d)fix={type:X.t>-.001&&X.t<1.001?"over":"short",w,k,to:{x:X.x,y:X.y},d,at:e}}
+   if(fix&&fix.d>.05)out.push(fix)}}
+ return out}
+function wcMoveNode(walls,old,p){for(const o of walls)for(const j of [1,2])if(dist(wcEnd(o,j),old)<.5){o["x"+j]=p.x;o["y"+j]=p.y}}
+function wcClean(){const oldF=JSON.parse(JSON.stringify(F));let n={skew:0,gap:0,over:0,short:0};
+ const straighten=()=>{for(const w of F.walls){const s=wcSkew(w);if(!(s.dev>.0005&&s.dev<3))continue;const a=wcEnd(w,1),b=wcEnd(w,2),L=dist(a,b);let p,q;
+   if(s.target===0){const y=(a.y+b.y)/2;p={x:a.x,y};q={x:b.x,y}}else if(s.target===90){const x=(a.x+b.x)/2;p={x,y:a.y};q={x,y:b.y}}
+   else{const m={x:(a.x+b.x)/2,y:(a.y+b.y)/2},r=s.target*Math.PI/180,sg=Math.sign((b.x-a.x)*Math.cos(r)+(b.y-a.y)*Math.sin(r))||1;p={x:m.x-Math.cos(r)*L/2*sg,y:m.y-Math.sin(r)*L/2*sg};q={x:m.x+Math.cos(r)*L/2*sg,y:m.y+Math.sin(r)*L/2*sg}}
+   wcMoveNode(F.walls,a,p);wcMoveNode(F.walls,b,q)}};
+ const before=wcAnalyse();for(const x of before)n[x.type]++;
+ for(let pass=0;pass<4;pass++)straighten();
+ for(let pass=0;pass<6;pass++){const l=wcAnalyse().filter(x=>x.type!=="skew");if(!l.length)break;const done=new Set;
+  for(const x of l){const key=x.w.id+x.k;if(done.has(key))continue;done.add(key);const e=wcEnd(x.w,x.k);if(dist(e,x.to)<.01)continue;x.w["x"+x.k]=x.to.x;x.w["y"+x.k]=x.to.y;
+   /* andere Wände, die genau an diesem Ende hingen, mitnehmen */
+   for(const o of F.walls)if(o!==x.w)for(const j of [1,2])if(dist(wcEnd(o,j),e)<.5){o["x"+j]=x.to.x;o["y"+j]=x.to.y}}}
+ for(let pass=0;pass<2;pass++)straighten();
+ for(const w of F.walls)for(const k of [1,2]){w["x"+k]=Math.round(w["x"+k]*100)/100;w["y"+k]=Math.round(w["y"+k]*100)/100}
+ F.walls=F.walls.filter(w=>Math.hypot(w.x2-w.x1,w.y2-w.y1)>=2);
+ try{followWalls(oldF)}catch(e){}commit();all();return{n,left:wcAnalyse().length}}
+const WC_TXT={skew:"schief",gap:"Ecke offen",over:"Überstand",short:"zu kurz"};
+let wcKey="",wcVal=[];function wcCached(){const k=JSON.stringify(F.walls.map(w=>[w.x1,w.y1,w.x2,w.y2,w.thick]));if(k!==wcKey){wcKey=k;wcVal=wcAnalyse()}return wcVal}
+function wcDialog(){const l=wcAnalyse(),cnt=t=>l.filter(x=>x.type===t).length;
+ const row=x=>x.type==="skew"?`<li><b>Wand ${cmTxt(Math.hypot(x.w.x2-x.w.x1,x.w.y2-x.w.y1))} cm</b> ist ${x.dev.toLocaleString("de-DE",{maximumFractionDigits:2})}° schief (auf der Länge ${cmTxt(x.off)} cm Versatz)</li>`:`<li><b>${WC_TXT[x.type]}</b>: Wandende ${cmTxt(x.d)} cm daneben</li>`;
+ const box=panelModal(`<b>Wände prüfen</b>${l.length?`<p>Gefunden: ${[["skew","schiefe Wände"],["gap","offene Ecken"],["over","Überstände"],["short","Wandenden zu kurz"]].filter(([t])=>cnt(t)).map(([t,s])=>`<b>${cnt(t)}</b> ${s}`).join(", ")}.</p><ul style="max-height:40vh;overflow:auto;margin:6px 0;padding-left:18px">${l.slice(0,40).map(row).join("")}</ul><p class="mute">„Bereinigen“ richtet Wände, die weniger als 3° schief sind, genau waagerecht, senkrecht oder auf 45° aus, schließt Ecken und schneidet Überstände ab. Rückgängig geht mit Strg+Z.</p>`:`<p>✓ Alle Wände sind exakt waagerecht, senkrecht oder 45°, alle Ecken geschlossen, keine Überstände.</p><p class="mute">Bewusst schräge Wände (mehr als 3° abweichend) gelten nicht als Fehler.</p>`}
+  <div class="row"><button id="wcClose">Schließen</button>${l.length?`<button id="wcGo" class="primary">Alles bereinigen</button>`:""}</div>`);
+ box.querySelector("#wcClose").onclick=closeModal;
+ const go=box.querySelector("#wcGo");if(go)go.onclick=()=>{const r=wcClean();closeModal();toast(r.left?`Bereinigt. ${r.left} Stelle${r.left>1?"n":""} bitte von Hand prüfen.`:"Bereinigt: alle Wände gerade, alle Ecken geschlossen.")}}
+/* Grundriss-Panel: Hinweis und Knopf */
+{const _bh=bauHint;bauHint=function(){const l=wcCached();return _bh()+`<div class="wcBox ${l.length?"bad":"ok"}">${l.length?`⚠ ${l.length} Stelle${l.length>1?"n":""} an den Wänden prüfen`:"✓ Wände gerade, Ecken geschlossen"}<button data-wcheck="1">Wände prüfen</button></div>`}}
+$("#panel").addEventListener("click",e=>{if(e.target.closest("[data-wcheck]"))wcDialog()});
+/* Plan: Problemstellen markieren (nur im Grundriss) */
+{const _ov=overlaySVG;overlaySVG=function(){let h=_ov();try{if(!window.__bau)return h;const z=view.z,c="#ea580c";
+ const seen=[];for(const x of wcCached()){if(seen.some(q=>dist(q,x.at)<4))continue;seen.push(x.at);const r=7/z;h+=`<g pointer-events="none"><circle cx="${x.at.x}" cy="${x.at.y}" r="${r}" fill="none" stroke="${c}" stroke-width="${2/z}" stroke-dasharray="${3/z} ${2/z}"/><text x="${x.at.x+r+3/z}" y="${x.at.y-r}" font-size="${10/z}" font-family="system-ui,sans-serif" font-weight="700" fill="${c}" stroke="#fff" stroke-width="${2.5/z}" paint-order="stroke">${x.type==="skew"?x.dev.toLocaleString("de-DE",{maximumFractionDigits:2})+"° schief":WC_TXT[x.type]}</text></g>`}}catch(e){}return h}}
+/* Beim Zeichnen: Wandende, das auf eine andere Wand trifft, genau auf deren Achse setzen */
+{const _wp=wallPoint;wallPoint=function(p,free){const q=_wp(p,free);if(!draft||free||tool!=="wall")return q;
+ if(F.walls.some(w=>[1,2].some(k=>dist(q,wcEnd(w,k))<.5)))return q;const L=dist(draft,q);if(L<5)return q;
+ const tmp={x1:draft.x,y1:draft.y,x2:q.x,y2:q.y};let best=null;
+ for(const o of F.walls){if(wcSin(tmp,o)<.34)continue;const X=wcCross(tmp,o);if(!X||X.s<-.001||X.s>1.001)continue;const d=Math.min(dist(q,X),dist(p,X));if(d<Math.max(o.thick/2+8,12/view.z)&&(!best||d<best.d))best={d,x:X.x,y:X.y}}
+ return best?{x:best.x,y:best.y}:q}}
 
 
 tradeUI();tidy();syncAllHeat();last=JSON.stringify(P);toolbar();hist();all();if(bounds())fit();srvInit();deskInit();
